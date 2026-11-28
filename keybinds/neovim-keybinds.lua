@@ -2,8 +2,6 @@ local map = vim.keymap.set
 
 -- Editor Basics
 
-map("n", "<C-b>", "<C-v>", { noremap = true, desc = "Visual block mode" })
-
 map("n", "<S-down>", "<C-d>zz", { desc = "Scroll down half and center" })
 map("n", "<S-up>", "<C-u>zz", { desc = "Scroll up half and center" })
 
@@ -86,8 +84,8 @@ map(
 
 -- Windows
 
-map("n", "<C-v>", "<C-w>v", { desc = "Split window right" })
-map("n", "<C-s>", "<C-w>s", { desc = "Split window below" })
+map("n", "<leader>v", "<C-w>v", { desc = "Split window right" })
+map("n", "<leader>-", "<C-w>s", { desc = "Split window below" })
 map("n", "<C-c>", "<C-w>c", { desc = "Close current window" })
 map("n", "<C-f>", "<C-w><C-w>", { desc = "Cycle windows" })
 
