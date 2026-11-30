@@ -107,7 +107,6 @@
 | `Alt+N` | — | harpoon file 3 (n) | — | — | — | Neovim-only |
 | `Alt+S` | — | harpoon file 4 (n) | — | — | — | Neovim-only |
 | `Super+O` | — | — | rofi (app launcher) | — | — | Mango-only |
-| `Super+Shift+Return` | — | — | spawn firefox | — | — | Mango-only |
 | `Super+P` | — | — | rofi-gopass | — | — | Mango-only |
 | `Super+E` | — | — | kitty (code terminal, `--app-id kitty-code`) | — | — | Mango-only |
 | `Super+V` | — | — | mpv-picker | — | — | Mango-only |
@@ -122,7 +121,6 @@
 | `Super+Q` | — | — | rofi-search (web search, `!yt` `!gh` `!git`) | — | — | Mango-only |
 | `Super+Shift+K` | — | — | rofi-kill (process killer) | — | — | Mango-only |
 | `Super+Shift+E` | — | — | rofi-emoji (emoji picker) | — | — | Mango-only |
-| `Super+Shift+B` | — | — | rofi-bookmarks (Firefox bookmarks) | — | — | Mango-only |
 | `Super+G` | — | — | rofi-project (git repo picker, opens 3-tab kitty session) | — | — | Mango-only |
 
 ---

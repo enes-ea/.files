@@ -6,7 +6,6 @@ category_enabled = true
 auth_token = ''
 chrome_extension_url = 'https://github.com/SurgeDM/Surge/releases/latest'
 extension_prompt = false
-firefox_extension_url = 'https://addons.mozilla.org/en-US/firefox/addon/surge/'
 instructions_url = 'https://github.com/SurgeDM/Surge#browser-extension'
 
 [general]

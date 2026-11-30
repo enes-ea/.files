@@ -41,7 +41,6 @@
   "extension": {
     "extension_prompt": false,
     "chrome_extension_url": "https://github.com/SurgeDM/Surge/releases/latest",
-    "firefox_extension_url": "https://addons.mozilla.org/en-US/firefox/addon/surge/",
     "auth_token": "",
     "instructions_url": "https://github.com/SurgeDM/Surge#browser-extension"
   }
