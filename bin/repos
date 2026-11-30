@@ -1,0 +1,298 @@
+#!/bin/bash
+# Check git repos under the given roots for local changes and unpushed commits.
+# Usage: repos [-a] [--fetch] [--json] [-q] [-u] [-s] [ROOT...]
+#   -a, --all           show clean repos too
+#   --fetch             fetch remotes first (network)
+#   --json              machine-readable output (requires jq)
+#   -q, --quiet         no output, exit code only
+#   -u, --no-untracked  ignore untracked files
+#   -s, --submodules    include submodules (skipped by default)
+# Default root: ~/Code
+# Exit: 0 all clean, 1 needs attention, 2 error/no repos.
+
+show_all=0
+fetch=0
+json=0
+quiet=0
+untracked=1
+include_submodules=0
+
+usage() {
+    awk 'NR > 1 && /^#/ { sub(/^# ?/, ""); print; next } NR > 1 { exit }' "$0"
+}
+
+roots=()
+while (($#)); do
+    case "$1" in
+        -a | --all) show_all=1 ;;
+        --fetch) fetch=1 ;;
+        --json) json=1 ;;
+        -q | --quiet) quiet=1 ;;
+        -u | --no-untracked) untracked=0 ;;
+        -s | --submodules) include_submodules=1 ;;
+        -h | --help) usage; exit 0 ;;
+        --)
+            shift
+            roots+=("$@")
+            break
+            ;;
+        -*)
+            printf 'repos: unknown option: %s\n' "$1" >&2
+            exit 2
+            ;;
+        *) roots+=("$1") ;;
+    esac
+    shift
+done
+(( ${#roots[@]} )) || roots=("$HOME/Code")
+
+repo_dirs() {
+    local root=$1
+    if command -v fd >/dev/null 2>&1; then
+        {
+            fd --hidden --type d --no-ignore '^\.git$' "$root" 2>/dev/null
+            fd --hidden --type f --no-ignore '^\.git$' "$root" 2>/dev/null
+        } | sed 's:/\.git/*$::'
+    else
+        find "$root" -name .git -prune -printf '%h\n' 2>/dev/null
+    fi
+}
+
+repos=()
+for root in "${roots[@]}"; do
+    root="${root/#\~/$HOME}"
+    [[ -d "$root" ]] || continue
+    while IFS= read -r dir; do
+        [[ -n "$dir" ]] && repos+=("$dir")
+    done < <(repo_dirs "$root")
+done
+
+if ((${#repos[@]})); then
+    mapfile -t repos < <(printf '%s\n' "${repos[@]}" | sort -u)
+else
+    printf 'repos: no git repos found in: %s\n' "${roots[*]}" >&2
+    exit 2
+fi
+
+paths=()
+states=()
+branches=()
+aheads=()
+behinds=()
+changes=()
+untrackeds=()
+stash_counts=()
+ages=()
+subjects=()
+upstreams=()
+json_repos=()
+issues=0
+shown=0
+total=0 clean_n=0 dirty_n=0 ahead_n=0 ahead_commits=0
+behind_n=0 behind_commits=0 noup_n=0 detached_n=0 stash_total=0 skipped_n=0
+
+for dir in "${repos[@]}"; do
+    git -C "$dir" rev-parse --git-dir >/dev/null 2>&1 || continue
+    if ((!include_submodules)); then
+        super=$(git -C "$dir" rev-parse --show-superproject-working-tree 2>/dev/null)
+        if [[ -n "$super" ]]; then
+            ((skipped_n++))
+            continue
+        fi
+    fi
+    ((fetch)) && git -C "$dir" fetch --quiet --all --prune 2>/dev/null
+
+    branch=$(git -C "$dir" symbolic-ref --short -q HEAD 2>/dev/null)
+    [[ -z "$branch" ]] && branch="(detached)"
+
+    upstream=$(git -C "$dir" rev-parse --abbrev-ref --symbolic-full-name '@{u}' 2>/dev/null)
+    ahead=0
+    behind=0
+    if [[ -n "$upstream" ]]; then
+        ahead=$(git -C "$dir" rev-list --count '@{u}..HEAD' 2>/dev/null) || ahead=0
+        behind=$(git -C "$dir" rev-list --count 'HEAD..@{u}' 2>/dev/null) || behind=0
+    fi
+
+    if ((untracked)); then
+        status=$(git -C "$dir" status --porcelain=v1 --untracked-files=normal 2>/dev/null)
+    else
+        status=$(git -C "$dir" status --porcelain=v1 --untracked-files=no 2>/dev/null)
+    fi
+    changed=0
+    untracked_n=0
+    while IFS= read -r line; do
+        [[ -n "$line" ]] || continue
+        if [[ "$line" == '?? '* ]]; then
+            ((untracked_n++))
+        else
+            ((changed++))
+        fi
+    done <<<"$status"
+
+    stashes=$(git -C "$dir" stash list 2>/dev/null | wc -l)
+    age=""
+    subject=""
+    last=$(git -C "$dir" log -1 --format='%cr%x09%s' 2>/dev/null)
+    if [[ -n "$last" ]]; then
+        age=${last%%$'\t'*}
+        subject=${last#*$'\t'}
+    fi
+
+    if [[ "$branch" == '(detached)' ]]; then
+        state="detached"
+    elif [[ -z "$upstream" ]]; then
+        state="noup"
+    elif ((ahead > 0 && behind > 0)); then
+        state="diverged"
+    elif ((ahead > 0)); then
+        state="ahead"
+    elif ((behind > 0)); then
+        state="behind"
+    elif ((changed > 0 || untracked_n > 0)); then
+        state="dirty"
+    else
+        state="clean"
+    fi
+
+    ((total++))
+    stash_total=$((stash_total + stashes))
+    ((changed > 0 || untracked_n > 0)) && ((dirty_n++))
+    ((ahead > 0)) && { ((ahead_n++)); ahead_commits=$((ahead_commits + ahead)); }
+    ((behind > 0)) && { ((behind_n++)); behind_commits=$((behind_commits + behind)); }
+    [[ "$state" == "clean" ]] && ((clean_n++))
+    [[ "$state" == "noup" ]] && ((noup_n++))
+    [[ "$state" == "detached" ]] && ((detached_n++))
+
+    needs_attention=0
+    ((changed > 0 || untracked_n > 0 || ahead > 0 || behind > 0)) && needs_attention=1
+    [[ -z "$upstream" || "$branch" == '(detached)' ]] && needs_attention=1
+    ((needs_attention)) && issues=1
+
+    paths+=("$dir")
+    states+=("$state")
+    branches+=("$branch")
+    aheads+=("$ahead")
+    behinds+=("$behind")
+    changes+=("$changed")
+    untrackeds+=("$untracked_n")
+    stash_counts+=("$stashes")
+    ages+=("$age")
+    subjects+=("$subject")
+    upstreams+=("$upstream")
+
+    json_repos+=("$(jq -cn \
+        --arg path "$dir" \
+        --arg state "$state" \
+        --arg branch "$branch" \
+        --arg upstream "$upstream" \
+        --argjson ahead "$ahead" \
+        --argjson behind "$behind" \
+        --argjson changed "$changed" \
+        --argjson untracked "$untracked_n" \
+        --argjson stashes "$stashes" \
+        --arg last_commit_age "$age" \
+        --arg last_commit_subject "$subject" \
+        '{path:$path,state:$state,branch:$branch,upstream:$upstream,
+          ahead:$ahead,behind:$behind,changed:$changed,untracked:$untracked,
+          stashes:$stashes,last_commit_age:$last_commit_age,
+          last_commit_subject:$last_commit_subject}')")
+done
+
+if ((${#paths[@]} == 0)); then
+    printf 'repos: no usable git repos found in: %s\n' "${roots[*]}" >&2
+    exit 2
+fi
+
+if ((json)); then
+    stats=$(printf '{"total":%d,"clean":%d,"dirty":%d,"ahead_repos":%d,"ahead_commits":%d,"behind_repos":%d,"behind_commits":%d,"no_upstream":%d,"detached":%d,"stashes":%d,"submodules_skipped":%d}' \
+        "$total" "$clean_n" "$dirty_n" "$ahead_n" "$ahead_commits" \
+        "$behind_n" "$behind_commits" "$noup_n" "$detached_n" "$stash_total" "$skipped_n")
+    if ((${#json_repos[@]})); then
+        repo_json=$(printf '%s\n' "${json_repos[@]}" | jq -s .)
+    else
+        repo_json='[]'
+    fi
+    jq -n --argjson stats "$stats" --argjson repos "$repo_json" \
+        --argjson roots "$(printf '%s\n' "${roots[@]}" | jq -R . | jq -s .)" \
+        '{stats:$stats,roots:$roots,repos:$repos}'
+    ((issues)) && exit 1 || exit 0
+fi
+
+((quiet)) && { ((issues)) && exit 1 || exit 0; }
+
+if [[ -t 1 ]]; then
+    reset=$'\033[0m'
+    bold=$'\033[1m'
+    dim=$'\033[2m'
+    red=$'\033[31m'
+    green=$'\033[32m'
+    yellow=$'\033[33m'
+    blue=$'\033[34m'
+    magenta=$'\033[35m'
+    cyan=$'\033[36m'
+else
+    reset="" bold="" dim="" red="" green="" yellow="" blue="" magenta="" cyan=""
+fi
+
+printf '%s%-46s %-9s %-9s %-9s %-14s %s%s\n' \
+    "$bold" "PATH" "STATE" "COMMITS" "CHANGES" "BRANCH" "LAST" "$reset"
+
+for i in "${!paths[@]}"; do
+    state=${states[$i]}
+    changed=${changes[$i]}
+    untracked_n=${untrackeds[$i]}
+    ahead=${aheads[$i]}
+    behind=${behinds[$i]}
+    stashes=${stash_counts[$i]}
+
+    needs_attention=0
+    ((changed > 0 || untracked_n > 0 || ahead > 0 || behind > 0)) && needs_attention=1
+    [[ -z "${upstreams[$i]}" || "${branches[$i]}" == '(detached)' ]] && needs_attention=1
+
+    if ((!show_all && !needs_attention)); then
+        continue
+    fi
+    ((shown++))
+
+    case "$state" in
+        clean) color=$green ;;
+        dirty) color=$yellow ;;
+        ahead | diverged) color=$red ;;
+        behind) color=$cyan ;;
+        noup | detached) color=$magenta ;;
+        *) color=$blue ;;
+    esac
+
+    commits=""
+    ((ahead > 0)) && commits+="+$ahead "
+    ((behind > 0)) && commits+="-$behind"
+    [[ -z "$commits" ]] && commits="-"
+
+    change_str=""
+    ((changed > 0)) && change_str+="${changed}M "
+    ((untracked_n > 0)) && change_str+="${untracked_n}U"
+    [[ -z "$change_str" ]] && change_str="-"
+    ((stashes > 0)) && change_str+=" S${stashes}"
+
+    path="${paths[$i]/#$HOME/~}"
+    printf '%-46s %s%-9s%s %-9s %-9s %-14s %s%s%s\n' \
+        "$path" "$color" "$state" "$reset" "$commits" "$change_str" \
+        "${branches[$i]}" "$dim" "${ages[$i]}" "$reset"
+done
+
+if ((!shown)); then
+    printf 'all clean · %d repos\n' "$total"
+fi
+
+ahead_txt="$ahead_n ahead"
+((ahead_commits > 0)) && ahead_txt+=" (+$ahead_commits commits)"
+behind_txt="$behind_n behind"
+((behind_commits > 0)) && behind_txt+=" (-$behind_commits commits)"
+skipped_txt=""
+((skipped_n > 0)) && skipped_txt=" · $skipped_n submodules skipped"
+
+printf '\n%s%d repos · %d clean · %d dirty · %s · %s · %d no upstream · %d detached · %d stashes%s%s\n' \
+    "$dim" "$total" "$clean_n" "$dirty_n" "$ahead_txt" "$behind_txt" \
+    "$noup_n" "$detached_n" "$stash_total" "$skipped_txt" "$reset"
+
+((issues)) && exit 1 || exit 0
