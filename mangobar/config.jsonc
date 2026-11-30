@@ -1,6 +1,6 @@
 {
     "layer": "top",
-    "position": "bottom",
+    "position": "top",
     "show-on-mod": true,
     "height": 30,
     "sys-interval": 2,
