@@ -1,0 +1,40 @@
+#!/bin/bash
+# Pick a git repo with fzf and print its path.
+# Usage: fzf-project [ROOT...]   (default root: ~/Code)
+#
+# For cd, use the fish wrapper: proj
+#   (or: cd "$(fzf-project)")
+
+CATEGORY_COLOR=$'\033[38;2;110;111;112m'
+RESET=$'\033[0m'
+
+source "$(dirname "$(readlink -f "$0")")/project-lib.sh"
+
+roots=()
+for arg in "$@"; do
+    case "$arg" in
+        -h | --help)
+            sed -n '2,7p' "$0" | sed 's/^# \{0,1\}//'
+            exit 0
+            ;;
+        *) roots+=("$arg") ;;
+    esac
+done
+
+if ! project_entries "${roots[@]}"; then
+    printf 'fzf-project: no git repos found in: %s\n' "${roots[*]:-$HOME/Code}" >&2
+    exit 1
+fi
+
+# Field 1 is what fzf shows; field 2 is the path it returns.
+input() {
+    local i
+    for i in "${!PROJECT_DIRS[@]}"; do
+        printf '%s %s%s%s\t%s\n' \
+            "${PROJECT_LABELS[$i]}" \
+            "$CATEGORY_COLOR" "${PROJECT_CATEGORIES[$i]}" "$RESET" \
+            "${PROJECT_DIRS[$i]}"
+    done
+}
+
+input | fzf --ansi --delimiter=$'\t' --with-nth=1 --accept-nth=2 --prompt='projects> '
