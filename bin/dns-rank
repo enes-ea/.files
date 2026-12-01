@@ -1,0 +1,110 @@
+#!/usr/bin/env fish
+# Rank Quad9 vs Cloudflare DNS from this machine.
+#
+# Public DNS benchmark sites measure from their own vantage point, not from
+# your last mile. This measures the real path: sequential queries to each
+# resolver, cold and cached, then HTTPS timings to the IP each resolver
+# returned.
+#
+# Requires: bind (dig), curl, gawk.
+# Run: dns-rank
+
+for t in dig curl
+    command -q $t; or begin
+        echo "missing $t; install: sudo pacman -S --needed bind" >&2
+        exit 1
+    end
+end
+
+set -g tmp (mktemp -d)
+function _clean --on-event fish_exit
+    rm -rf $tmp
+end
+
+set resolvers 'quad9 9.9.9.9' 'cloudflare 1.1.1.1'
+set domains google.com github.com wikipedia.org cloudflare.com archlinux.org \
+    stackoverflow.com reddit.com amazon.com netflix.com debian.org
+set sites github.com google.com wikipedia.org cloudflare.com stackoverflow.com
+set rounds 3
+
+function dns_ms
+    dig +tries=1 +time=3 +noall +stats @$argv[1] $argv[2] A 2>/dev/null |
+        awk '/Query time:/ { print $4 }'
+end
+
+function median
+    if not test -s $argv[1]
+        echo 99999
+        return
+    end
+    awk '{a[NR]=$1} END {asort(a); m=(NR%2)?a[(NR+1)/2]:(a[NR/2]+a[NR/2+1])/2; printf "%.1f", m}' $argv[1]
+end
+
+function stats
+    if not test -s $argv[1]
+        echo "n/a"
+        return
+    end
+    awk '{a[NR]=$1; s+=$1} END {asort(a); m=(NR%2)?a[(NR+1)/2]:(a[NR/2]+a[NR/2+1])/2; printf "median %5.1f ms  mean %5.1f ms  n=%d", m, s/NR, NR}' $argv[1]
+end
+
+function http_stats
+    if not test -s $argv[1]
+        echo "n/a"
+        return
+    end
+    awk '{t+=$1; u+=$2; n++} END {printf "tls %5.3f s  total %5.3f s  n=%d", t/n, u/n, n}' $argv[1]
+end
+
+echo "Quad9 vs Cloudflare DNS benchmark"
+echo "sequential, $rounds rounds, "(count $domains)" domains"
+echo
+echo "egress check (provider address, not your IP = good):"
+for spec in $resolvers
+    set p (string split ' ' $spec)
+    set out (dig +short TXT o-o.myaddr.l.google.com @$p[2] 2>/dev/null |
+        string trim -c '"' | string join ' ')
+    echo "  $p[1] ($p[2]) -> $out"
+end
+
+for spec in $resolvers
+    set p (string split ' ' $spec)
+    set name $p[1]
+    set ip $p[2]
+    set cold $tmp/$name.cold
+    set warm $tmp/$name.warm
+    set http $tmp/$name.http
+    : >$cold; : >$warm; : >$http
+
+    echo
+    echo "== $name ($ip)"
+    for r in (seq $rounds)
+        for d in $domains
+            set ms (dns_ms $ip $d)
+            test -n "$ms"; or continue
+            if test $r -eq 1
+                echo $ms >>$cold
+            else
+                echo $ms >>$warm
+            end
+        end
+    end
+
+    for s in $sites
+        set a (dig +short @$ip $s A 2>/dev/null |
+            string match -r '^[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+$' | head -n1)
+        test -n "$a"; or continue
+        set t (curl --resolve $s:443:$a -o /dev/null -s -m 15 \
+            -w '%{time_appconnect} %{time_total}' https://$s)
+        test -n "$t"; and echo $t >>$http
+    end
+
+    echo "  dns cold : "(stats $cold)
+    echo "  dns warm : "(stats $warm)
+    echo "  https    : "(http_stats $http)
+    echo (median $cold)" $name" >>$tmp/rank
+end
+
+echo
+echo "ranking by cold DNS median:"
+sort -n $tmp/rank | awk '{printf "  %d. %-12s %s ms\n", NR, $2, $1}'
