@@ -1,0 +1,129 @@
+#!/usr/bin/env fish
+# Measure DNS latency through the live dnscrypt-proxy resolver.
+#
+# Existing domains are usually already in dnscrypt's cache (min TTL 40 min),
+# so a plain run measures what you actually get while browsing. Use --restart
+# to clear the in-memory cache and see the real upstream latency.
+#
+# Usage:
+#   dns-latency                 current cache state
+#   dns-latency --restart       clear the dnscrypt cache first (sudo)
+#   dns-latency 127.0.0.1:5353  explicit resolver
+#
+# Requires: bind (dig), gawk.
+
+set resolver 127.0.0.1
+set port 53
+set restart 0
+set rounds 3
+
+for a in $argv
+    switch $a
+        case --restart
+            set restart 1
+        case -h --help
+            echo "usage: dns-latency [--restart] [resolver[:port]]"
+            exit 0
+        case '-*'
+            echo "unknown option: $a" >&2
+            exit 2
+        case '*'
+            if string match -qr ':' -- $a
+                set resolver (string split -f1 ':' $a)
+                set port (string split -f2 ':' $a)
+            else
+                set resolver $a
+            end
+    end
+end
+
+command -q dig; or begin
+    echo "missing dig; install: sudo pacman -S --needed bind" >&2
+    exit 1
+end
+
+if test "$resolver:$port" = "127.0.0.1:53"
+    systemctl is-active --quiet dnscrypt-proxy
+    or echo "warning: dnscrypt-proxy is not active" >&2
+end
+
+set -g tmp (mktemp -d)
+function _clean --on-event fish_exit
+    rm -rf $tmp
+end
+
+function q
+    dig +tries=1 +time=3 +noall +stats @$resolver -p $port $argv[1] A 2>/dev/null |
+        awk '/Query time:/ { print $4 }'
+end
+
+function stats
+    if not test -s $argv[1]
+        echo "n/a"
+        return
+    end
+    awk '{a[NR]=$1; s+=$1} END {asort(a); m=(NR%2)?a[(NR+1)/2]:(a[NR/2]+a[NR/2+1])/2; printf "median %5.1f ms  mean %5.1f ms  min %d  max %d  n=%d", m, s/NR, a[1], a[NR], NR}' $argv[1]
+end
+
+set domains google.com github.com wikipedia.org cloudflare.com quad9.net \
+    archlinux.org stackoverflow.com kernel.org debian.org cachyos.org \
+    amazon.com netflix.com reddit.com
+
+if test $restart -eq 1
+    echo "restarting dnscrypt-proxy to clear the cache"
+    sudo systemctl restart dnscrypt-proxy
+    or begin
+        echo "restart failed" >&2
+        exit 1
+    end
+    for i in (seq 50)
+        dig +time=1 +tries=1 +short @$resolver -p $port example.net A >/dev/null 2>&1
+        and break
+        sleep 0.2
+    end
+    # Warm the DoH connection so the first sample is not a TLS handshake.
+    for i in 1 2 3
+        dig +short @$resolver -p $port example.net A >/dev/null 2>&1
+    end
+end
+
+set cold $tmp/cold
+set warm $tmp/warm
+: >$cold
+: >$warm
+
+set provider (journalctl -u dnscrypt-proxy -b --no-pager 2>/dev/null |
+    string match -r 'Server with the lowest initial latency: .*' | tail -1)
+set egress (dig +short TXT @$resolver -p $port o-o.myaddr.l.google.com 2>/dev/null |
+    string trim -c '"' | string join ' ')
+
+echo "resolver: $resolver:$port"
+test -n "$provider"; and echo "upstream: $provider"
+test -n "$egress"; and echo "egress:   $egress"
+echo
+
+printf '%-24s %s\n' domain "cold query"
+for d in $domains
+    set ms (q $d)
+    if test -z "$ms"
+        printf '%-24s %s\n' $d timeout
+        continue
+    end
+    if test $ms -eq 0
+        printf '%-24s %s\n' $d "0 ms (cached)"
+    else
+        printf '%-24s %s\n' $d "$ms ms"
+    end
+    echo $ms >>$cold
+end
+
+for r in (seq 2 $rounds)
+    for d in $domains
+        set ms (q $d)
+        test -n "$ms"; and echo $ms >>$warm
+    end
+end
+
+echo
+echo "cold: "(stats $cold)
+echo "warm: "(stats $warm)
