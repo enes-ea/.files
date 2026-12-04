@@ -1,0 +1,29 @@
+#!/bin/bash
+# Pick a git repo under the given roots and open a 3-tab kitty session there.
+# Usage: fuzzel-project [ROOT...]   (default root: ~/Code)
+
+SESSION="$HOME/.files/kitty/sessions/project.conf"
+
+source "$(dirname "$(readlink -f "$0")")/project-lib.sh"
+
+if ! project_entries "$@"; then
+    roots=("$@")
+    [[ ${#roots[@]} -eq 0 ]] && roots=("$HOME/Code")
+    notify-send "fuzzel-project" "No git repos found in: ${roots[*]}" -t 2000
+    exit 1
+fi
+
+lines=()
+for i in "${!PROJECT_DIRS[@]}"; do
+    lines+=("${PROJECT_LABELS[$i]}  —  ${PROJECT_CATEGORIES[$i]}")
+done
+
+# --index returns the row index, which keeps the dir mapping stable.
+selected=$(printf '%s\n' "${lines[@]}" |
+    fuzzel --dmenu --index --only-match --prompt='projects ' --prompt-color=78a9ffff)
+[[ "$selected" =~ ^[0-9]+$ ]] || exit 0
+
+dir="${PROJECT_DIRS[$selected]:-}"
+[[ -n "$dir" ]] || exit 0
+
+setsid -f kitty --directory "$dir" --session "$SESSION"

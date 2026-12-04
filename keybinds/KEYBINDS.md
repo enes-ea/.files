@@ -106,9 +106,9 @@
 | `Alt+T` | — | harpoon file 2 (n) | — | — | — | Neovim-only |
 | `Alt+N` | — | harpoon file 3 (n) | — | — | — | Neovim-only |
 | `Alt+S` | — | harpoon file 4 (n) | — | — | — | Neovim-only |
-| `Super+O` | — | — | rofi (app launcher) | — | — | Mango-only |
+| `Super+O` | — | — | fuzzel (app launcher) | — | — | Mango-only |
 | `Super+Shift+Return` | — | — | spawn helium-browser | — | — | Mango-only |
-| `Super+P` | — | — | rofi-gopass | — | — | Mango-only |
+| `Super+P` | — | — | fuzzel-gopass | — | — | Mango-only |
 | `Super+E` | — | — | kitty (code terminal, `--app-id kitty-code`) | — | — | Mango-only |
 | `Super+V` | — | — | mpv-picker | — | — | Mango-only |
 | `Super+D` | — | — | zathura | — | — | Mango-only |
@@ -118,12 +118,12 @@
 | `Super+C` | — | — | toggle_named_scratchpad: qalculate-gtk | — | — | Mango-only |
 | `Super+B` | — | — | toggle_named_scratchpad: kitty-btop | — | — | Mango-only |
 | `Super+Y` | — | — | toggle_named_scratchpad: kitty-notes (nvim) | — | — | Mango-only |
-| `Super+K` | — | — | rofi-keybinds (keybind search) | — | — | Mango-only |
-| `Super+Q` | — | — | rofi-search (web search, `!yt` `!gh` `!git`) | — | — | Mango-only |
-| `Super+Shift+K` | — | — | rofi-kill (process killer) | — | — | Mango-only |
-| `Super+Shift+E` | — | — | rofi-emoji (emoji picker) | — | — | Mango-only |
-| `Super+Shift+B` | — | — | rofi-bookmarks (Helium bookmarks/history) | — | — | Mango-only |
-| `Super+G` | — | — | rofi-project (git repo picker, opens 3-tab kitty session) | — | — | Mango-only |
+| `Super+K` | — | — | fuzzel-keybinds (keybind search) | — | — | Mango-only |
+| `Super+Q` | — | — | fuzzel-search (web search, `!yt` `!gh` `!git`) | — | — | Mango-only |
+| `Super+Shift+K` | — | — | fuzzel-kill (process killer) | — | — | Mango-only |
+| `Super+Shift+E` | — | — | fuzzel-emoji (emoji picker) | — | — | Mango-only |
+| `Super+Shift+B` | — | — | fuzzel-bookmarks (Helium bookmarks/history) | — | — | Mango-only |
+| `Super+G` | — | — | fuzzel-project (git repo picker, opens 3-tab kitty session) | — | — | Mango-only |
 
 ---
 
@@ -225,7 +225,7 @@
 | `Super+Left btn` | — | — | moveresize curmove | — | — | Mango mouse |
 | `Super+Right btn` | — | — | moveresize curresize | — | — | Mango mouse |
 | `Super+Wheel ↑/↓` | — | — | viewtoleft/right_have_client | — | — | Mango axis |
-| `Super+Escape` | — | — | rofi-power (power menu) | — | — | Mango-only |
+| `Super+Escape` | — | — | fuzzel-power (power menu) | — | — | Mango-only |
 | `Super+Shift+S` | — | — | grim + slurp (selection) | — | — | Mango-only |
 | `XF86AudioRaiseVolume` | — | — | wpctl set-volume 5%+ | — | — | Mango-only |
 | `XF86AudioLowerVolume` | — | — | wpctl set-volume 5%- | — | — | Mango-only |

@@ -31,8 +31,8 @@
   },
   {
     "type": "dir",
-    "src": "rofi",
-    "dst": "rofi"
+    "src": "fuzzel",
+    "dst": "fuzzel"
   },
   {
     "type": "dir",

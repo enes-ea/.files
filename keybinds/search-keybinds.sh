@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Rofi keybind search — clean lines, no table syntax
+# Fuzzel keybind search — clean lines, no table syntax
 set -euo pipefail
 
 MD="$HOME/.files/keybinds/KEYBINDS.md"
@@ -51,7 +51,7 @@ selected=$(
       if (notes) desc = desc "  (" notes ")"
       print fish " " cmd "  \u2192  " desc
     }
-  ' "$MD" | rofi -dmenu -p "keybinds" -theme-str 'prompt { text-color: #be95ff; }' -i -width 100 -no-custom
+  ' "$MD" | fuzzel --dmenu --only-match --prompt='keybinds ' --prompt-color=be95ffff --width=100 --lines=15
 )
 
 if [ -n "$selected" ]; then

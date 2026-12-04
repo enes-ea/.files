@@ -1,5 +1,5 @@
 #!/bin/bash
-# Shared git-repo discovery for project pickers (rofi-project, fzf-project).
+# Shared git-repo discovery for project pickers (fuzzel-project, fzf-project).
 #
 # Usage:
 #   source project-lib.sh

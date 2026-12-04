@@ -5,12 +5,11 @@ actions=(suspend reboot poweroff quit)
 
 lines=()
 for i in "${!labels[@]}"; do
-    lines+=("<b>${labels[i]}</b>     <span alpha=\"55%\">${descs[i]}</span>")
+    lines+=("${labels[i]}  —  ${descs[i]}")
 done
 
 selected=$(printf '%s\n' "${lines[@]}" |
-    rofi -dmenu -i -markup-rows -format i -p 'power' \
-        -theme-str 'prompt { text-color: #ee5396; }')
+    fuzzel --dmenu --index --only-match --prompt='power ' --prompt-color=ee5396ff)
 [[ "$selected" =~ ^[0-9]+$ ]] || exit 0
 
 case "${actions[$selected]}" in

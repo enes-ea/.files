@@ -1,22 +1,22 @@
 #!/bin/bash
-HIST="$HOME/.cache/rofi-search-history"
+HIST="$HOME/.cache/fuzzel-search-history"
 mkdir -p "$(dirname "$HIST")"
 
 case "${1:-}" in
     -c|--clear)
         rm -f "$HIST"
-        notify-send "rofi-search" "History cleared" -t 1500
+        notify-send "fuzzel-search" "History cleared" -t 1500
         exit 0
         ;;
 esac
 
 history=$(tail -n 50 "$HIST" 2>/dev/null | tac | awk '!seen[$0]++')
-query=$({ echo "Clear history"; [[ -n "$history" ]] && echo "$history"; } | rofi -dmenu -p 'search' -theme-str 'prompt { text-color: #33b1ff; }')
+query=$({ echo "Clear history"; [[ -n "$history" ]] && echo "$history"; } | fuzzel --dmenu --prompt='search ' --prompt-color=33b1ffff)
 [[ -z "$query" ]] && exit 0
 
 if [[ "$query" == "Clear history" ]]; then
     rm -f "$HIST"
-    notify-send "rofi-search" "History cleared" -t 1500
+    notify-send "fuzzel-search" "History cleared" -t 1500
     exit 0
 fi
 

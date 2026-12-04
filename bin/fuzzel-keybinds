@@ -3,7 +3,7 @@ set -euo pipefail
 
 MD="$HOME/.files/keybinds/KEYBINDS.md"
 [ -f "$MD" ] || MD="$(dirname "$0")/../keybinds/KEYBINDS.md"
-[ -f "$MD" ] || { notify-send "rofi-keybinds" "KEYBINDS.md not found"; exit 1; }
+[ -f "$MD" ] || { notify-send "fuzzel-keybinds" "KEYBINDS.md not found"; exit 1; }
 
 selected=$(
   gawk -F'|' '
@@ -49,10 +49,10 @@ selected=$(
       if (notes) desc = desc "  (" notes ")"
       print "Fish: " cmd "  \u2192  " desc
     }
-  ' "$MD" | sort -k1,1 -s | rofi -dmenu -p "keybinds" -i -width 100 -no-custom -theme-str 'prompt { text-color: #be95ff; }'
+  ' "$MD" | sort -k1,1 -s | fuzzel --dmenu --only-match --prompt='keybinds ' --prompt-color=be95ffff --width=100 --lines=15
 )
 
 if [ -n "$selected" ]; then
   echo "$selected" | wl-copy
-  notify-send "rofi-keybinds" "Copied" -t 1500
+  notify-send "fuzzel-keybinds" "Copied" -t 1500
 fi

@@ -5,15 +5,13 @@ HELIUM_ROOT="${HELIUM_ROOT:-$HOME/.config/net.imput.helium}"
 PROFILE=$(find "$HELIUM_ROOT" -maxdepth 2 -type f \
     \( -name Bookmarks -o -name History \) -printf '%h\n' 2>/dev/null | sort | head -1)
 [[ -z "$PROFILE" ]] && {
-    notify-send "rofi-bookmarks" "No Helium profile found" -t 2000
+    notify-send "fuzzel-bookmarks" "No Helium profile found" -t 2000
     exit 1
 }
 
 lines=()
 urls=()
 declare -A seen
-
-esc() { sed 's/&/\&amp;/g; s/</\&lt;/g; s/>/\&gt;/g' <<<"$1"; }
 
 add_entry() {
     local name=$1 url=$2 host
@@ -22,7 +20,7 @@ add_entry() {
     seen[$url]=1
     [[ -z "$name" ]] && name=$url
     host=$(sed -E 's|^[a-z]+://([^/]+).*|\1|' <<<"$url")
-    lines+=("<b>$(esc "$name")</b> <span alpha=\"55%\">$(esc "$host")</span>")
+    lines+=("$name  —  $host")
     urls+=("$url")
 }
 
@@ -51,12 +49,12 @@ if [[ ${#lines[@]} -eq 0 && -f "$PROFILE/History" ]]; then
 fi
 
 [[ ${#lines[@]} -eq 0 ]] && {
-    notify-send "rofi-bookmarks" "No Helium bookmarks or history" -t 2000
+    notify-send "fuzzel-bookmarks" "No Helium bookmarks or history" -t 2000
     exit 1
 }
 
 selected=$(printf '%s\n' "${lines[@]}" |
-    rofi -dmenu -i -markup-rows -format i -p 'bookmarks' -theme-str 'prompt { text-color: #08bdba; }')
+    fuzzel --dmenu --index --only-match --prompt='bookmarks ' --prompt-color=08bdbaff --lines=15)
 [[ "$selected" =~ ^[0-9]+$ ]] || exit 0
 
 xdg-open "${urls[$selected]}"

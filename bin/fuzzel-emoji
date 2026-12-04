@@ -158,8 +158,8 @@ emojis=(
     "🧶 yarn"
 )
 
-selected=$(printf '%s\n' "${emojis[@]}" | rofi -dmenu -i -p 'emoji' -theme-str 'prompt { text-color: #ff7eb6; }')
+selected=$(printf '%s\n' "${emojis[@]}" | fuzzel --dmenu --prompt='emoji ' --prompt-color=ff7eb6ff --lines=15)
 [[ -z "$selected" ]] && exit 0
 emoji=$(echo "$selected" | awk '{print $1}')
 echo -n "$emoji" | wl-copy
-notify-send "rofi-emoji" "Copied" -t 1500
+notify-send "fuzzel-emoji" "Copied" -t 1500

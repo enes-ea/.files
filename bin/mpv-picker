@@ -13,7 +13,7 @@ if [ -d "$root/shared" ]; then
     done < <(find "$root/shared" -mindepth 1 -maxdepth 1 -type d ! -name '.*' | sort)
 fi
 
-selected=$(printf '%s\n' "${entries[@]}" | rofi -dmenu -p 'folder' -theme-str 'prompt { text-color: #33b1ff; }')
+selected=$(printf '%s\n' "${entries[@]}" | fuzzel --dmenu --only-match --prompt='folder ' --prompt-color=33b1ffff)
 [ -z "$selected" ] && exit 0
 
 # Pick a video (flat, one level)
@@ -26,6 +26,6 @@ while IFS= read -r f; do
     names+=("$name")
 done < <(find "$root/$selected" -maxdepth 1 -type f ! -name '.*' \( -name '*.mp4' -o -name '*.mkv' -o -name '*.webm' -o -name '*.avi' -o -name '*.mov' \) | sort -V)
 
-selected_video=$(printf '%s\n' "${names[@]}" | rofi -dmenu -p "$selected")
+selected_video=$(printf '%s\n' "${names[@]}" | fuzzel --dmenu --only-match --prompt="$selected ")
 [ -z "$selected_video" ] && exit 0
 exec mpv "${map[$selected_video]}"
