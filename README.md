@@ -8,8 +8,8 @@ compositor, bar, terminal, editor, and GUI apps.
 
 | Area | Tool |
 |------|------|
-| Compositor | [Mango](https://github.com/mangowm/mango) |
-| Status bar | Mangobar |
+| Compositor | [Mango](https://github.com/mangowm/mango) ([patched fork](https://github.com/enes-ea/mango)) |
+| Status bar | [Mangobar](https://github.com/mangowm/mangobar) ([patched fork](https://github.com/enes-ea/mangobar)) |
 | Terminal | [Kitty](https://sw.kovidgoyal.net/kitty/) |
 | Shell | [Fish](https://fishshell.com/) |
 | Editor | [Neovim](https://neovim.io/) |
@@ -66,6 +66,10 @@ steps are in [docs/getting-started.md](docs/getting-started.md).
 
 ## How it fits together
 
+- **Patched compositor and bar.** This setup targets patched forks of Mango and
+  Mangobar: [enes-ea/mango](https://github.com/enes-ea/mango) and
+  [enes-ea/mangobar](https://github.com/enes-ea/mangobar). Build those if you
+  want behavior identical to this configuration.
 - **Config links.** `bin/dot` reads [`links.json`](links.json) and symlinks
   each entry into `~/.config` or `$HOME`. Directories and files are both
   supported. See [docs/dotfiles-manager.md](docs/dotfiles-manager.md).
