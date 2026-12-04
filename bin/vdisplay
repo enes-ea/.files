@@ -8,6 +8,7 @@
 #   toggle  destroy if present, otherwise create (default)
 #
 # Environment:
+#   VDISPLAY_NAME   output name (default: HEADLESS-1)
 #   VDISPLAY_MODE   custom mode (default: 1920x1080@60Hz)
 #   VDISPLAY_SCALE  output scale (default: 1)
 #   VDISPLAY_GAP    gap in pixels after the rightmost monitor (default: 0)
@@ -19,6 +20,7 @@ set -euo pipefail
 MODE="${VDISPLAY_MODE:-1920x1080@60Hz}"
 SCALE="${VDISPLAY_SCALE:-1}"
 GAP="${VDISPLAY_GAP:-0}"
+NAME="${VDISPLAY_NAME:-HEADLESS-1}"
 
 usage() {
     cat <<'EOF'
@@ -30,6 +32,7 @@ usage: vdisplay [on|off|status|toggle]
   toggle  destroy if present, otherwise create (default)
 
 Environment:
+  VDISPLAY_NAME   output name (default: HEADLESS-1)
   VDISPLAY_MODE   custom mode (default: 1920x1080@60Hz)
   VDISPLAY_SCALE  output scale (default: 1)
   VDISPLAY_GAP    gap in pixels after the rightmost monitor (default: 0)
@@ -51,7 +54,13 @@ monitors() {
     mmsg get all-monitors
 }
 
-headless_output() {
+named_output() {
+    monitors | jq -r --arg name "$NAME" '.monitors[]
+        | select(.name == $name)
+        | .name'
+}
+
+any_headless() {
     monitors | jq -r '.monitors[]
         | select(.name | test("^HEADLESS-[0-9]+$"))
         | .name' | head -n1
@@ -63,10 +72,10 @@ rightmost_edge() {
         | (.x + .width)] | max // 0'
 }
 
-wait_for_headless() {
+wait_for_named() {
     local out
     for _ in $(seq 1 50); do
-        out=$(headless_output)
+        out=$(named_output)
         if [[ -n "$out" ]]; then
             printf '%s\n' "$out"
             return 0
@@ -78,11 +87,15 @@ wait_for_headless() {
 
 create() {
     local out x
-    out=$(headless_output)
+    out=$(named_output)
     if [[ -z "$out" ]]; then
-        mmsg dispatch create_virtual_output >/dev/null
-        out=$(wait_for_headless) || {
-            echo "vdisplay: virtual output did not appear" >&2
+        # Remove stray virtual outputs so the configured name is the only one.
+        if [[ -n "$(any_headless)" ]]; then
+            mmsg dispatch destroy_all_virtual_output >/dev/null
+        fi
+        mmsg dispatch create_virtual_output,"$NAME" >/dev/null
+        out=$(wait_for_named) || {
+            echo "vdisplay: virtual output '$NAME' did not appear" >&2
             exit 1
         }
     fi
@@ -97,7 +110,7 @@ create() {
 
 destroy() {
     local out
-    out=$(headless_output)
+    out=$(any_headless)
     if [[ -z "$out" ]]; then
         echo "vdisplay: no virtual output"
         return 0
@@ -109,9 +122,9 @@ destroy() {
 
 status() {
     local lines
-    lines=$(monitors | jq -r '.monitors[]
+    lines=$(monitors | jq -r --arg name "$NAME" '.monitors[]
         | select(.name | test("^HEADLESS-[0-9]+$"))
-        | "\(.name)  \(.width)x\(.height)  pos \(.x),\(.y)  scale \(.scale)\(if .active then "  (focused)" else "" end)"')
+        | "\(.name)\(if .name == $name then "  (target)" else "" end)  \(.width)x\(.height)  pos \(.x),\(.y)  scale \(.scale)\(if .active then "  (focused)" else "" end)"')
 
     if [[ -z "$lines" ]]; then
         echo "vdisplay: no virtual output"
@@ -125,7 +138,7 @@ case "${1:-toggle}" in
     off) destroy ;;
     status) status ;;
     toggle)
-        if [[ -n "$(headless_output)" ]]; then
+        if [[ -n "$(named_output)" ]]; then
             destroy
         else
             create

@@ -145,21 +145,21 @@ vdisplay toggle   # destroy if present, otherwise create (default)
 ```
 
 The output is placed to the right of the active physical monitors, so the same
-command works on the desktop and laptop profiles. Defaults can be overridden:
+command works on the desktop and laptop profiles. By default it is named
+`HEADLESS-1`, which stays stable across create/destroy cycles and can be used
+directly in Sunshine's output configuration. Defaults can be overridden:
 
 ```bash
+VDISPLAY_NAME=HEADLESS-1 vdisplay on
 VDISPLAY_MODE=2560x1440@60Hz vdisplay on
 VDISPLAY_SCALE=1.25 vdisplay on
 VDISPLAY_GAP=1 vdisplay on
 ```
 
-`off` uses `mmsg dispatch destroy_all_virtual_output`, so it destroys every
-virtual output, not just the detected `HEADLESS-*` one. Mango names virtual
-outputs incrementally (`HEADLESS-1`, `HEADLESS-2`, ...); `vdisplay on` prints
-the current name, so use that if your sharing app asks for an output instead of
-offering a picker.
-
-Requires Mango, `mmsg`, `wlr-randr`, and `jq`.
+`on` removes stray `HEADLESS-*` outputs before creating the configured name, so
+the target is the only virtual output. `off` uses
+`mmsg dispatch destroy_all_virtual_output`, so it destroys every virtual
+output. Requires Mango, `mmsg`, `wlr-randr`, and `jq`.
 
 ## DNS helpers
 
