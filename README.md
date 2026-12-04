@@ -61,6 +61,8 @@ steps are in [docs/getting-started.md](docs/getting-started.md).
   profiles, and how to add or remove a managed config.
 - [Scripts reference](docs/scripts.md) — `bin/` helpers and custom Fish
   functions.
+- [Theming](docs/theming.md) — Carbonfox theme files per application and how
+  to change the palette.
 - [Keybind atlas](keybinds/KEYBINDS.md) — every shortcut across Mango, Kitty,
   Neovim, and Fish, including conflict notes.
 
