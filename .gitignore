@@ -22,9 +22,6 @@ __pycache__/
 *.jpg
 *.jpeg
 
-# docs
-docs/
-
 # Cloned wiki folders
 *.wiki/
 
