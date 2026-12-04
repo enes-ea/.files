@@ -63,6 +63,8 @@ steps are in [docs/getting-started.md](docs/getting-started.md).
   functions.
 - [Theming](docs/theming.md) — Carbonfox theme files per application and how
   to change the palette.
+- [Troubleshooting](docs/troubleshooting.md) — deployer, profiles, vendor
+  files, appearance, Mango, DNS, Neovim, and Kitty issues.
 - [Keybind atlas](keybinds/KEYBINDS.md) — every shortcut across Mango, Kitty,
   Neovim, and Fish, including conflict notes.
 
@@ -89,18 +91,6 @@ steps are in [docs/getting-started.md](docs/getting-started.md).
 
 ## Troubleshooting
 
-- **Missing Fish functions or plugins** — run `./bin/dot-bootstrap`; vendor
-  files are not tracked in git.
-- **Missing mpv or Yazi features** — reinstall with
-  `./bin/dot-bootstrap --force`.
-- **`dot` reports a recursive symlink** — a target directory such as
-  `~/.config` resolves back into `~/.files`. Point it at a real directory and
-  re-run `dot`.
-- **`dot` overwrote a config** — it deletes existing targets before linking;
-  restore from your own backup and re-run.
-- **`fuzzel-keybinds` cannot find the atlas** — the script looks for
-  `~/.files/keybinds/KEYBINDS.md`; keep the repo at `~/.files`.
-- **DNS helpers fail** — install `bind` for `dig` and make sure
-  `dnscrypt-proxy` is active for `dns-latency`.
-- **Commands not found** — `bin/` is linked to `~/.local/bin`; confirm that
-  directory is on `PATH`.
+Common issues are covered in [docs/troubleshooting.md](docs/troubleshooting.md),
+including symlink loops, profiles, missing vendor files, PATH problems, theme
+paths, Mango startup, DNS helpers, and first-time Neovim setup.

@@ -125,4 +125,4 @@ fuzzel-keybinds        # keybind search; confirms Keybinds doc is found
 ```
 
 If something is missing, see the [scripts reference](scripts.md) for tool
-dependencies and the [troubleshooting section](../README.md#troubleshooting).
+dependencies and [troubleshooting.md](troubleshooting.md) for common fixes.
