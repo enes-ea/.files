@@ -109,9 +109,10 @@
 | `Super+O` | — | — | fuzzel (app launcher) | — | — | Mango-only |
 | `Super+Shift+Return` | — | — | spawn helium-browser | — | — | Mango-only |
 | `Super+P` | — | — | fuzzel-gopass | — | — | Mango-only |
-| `Super+E` | — | — | kitty (code terminal, `--app-id kitty-code`) | — | — | Mango-only |
+| `Super+E` | — | — | fuzzel-project (git repo picker, opens 5-tab kitty session) | — | — | Mango-only |
 | `Super+V` | — | — | mpv-picker | — | — | Mango-only |
 | `Super+D` | — | — | zathura | — | — | Mango-only |
+| `Super+U` | — | — | kitty + univpn (tag 7, `--app-id kitty-univpn`) | — | — | Mango-only |
 | `Super+R` | — | — | toggle_named_scratchpad: kitty-runner | — | — | Mango-only |
 | `Super+N` | — | — | toggle_named_scratchpad: kitty-yazi | — | — | Mango-only |
 | `Super+S` | — | — | toggle_named_scratchpad: kitty-surge | — | — | Mango-only |
@@ -124,7 +125,6 @@
 | `Super+Shift+K` | — | — | fuzzel-kill (process killer) | — | — | Mango-only |
 | `Super+Shift+E` | — | — | fuzzel-emoji (emoji picker) | — | — | Mango-only |
 | `Super+Shift+B` | — | — | fuzzel-bookmarks (Helium bookmarks/history) | — | — | Mango-only |
-| `Super+G` | — | — | fuzzel-project (git repo picker, opens 3-tab kitty session) | — | — | Mango-only |
 
 ---
 

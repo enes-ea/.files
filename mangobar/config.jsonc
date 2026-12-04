@@ -24,7 +24,7 @@
 
     "workspaces": {
         "hide-empty": true,
-        "tag-names": ["1", "2", "3", "4", "5", "6", "7", "8", "9"],
+        "tag-names": ["code", "web", "docs", "runner", "media", "vms", "misc", "8", "9"],
         "overview-label": "OVERVIEW",
         "on-click": "activate",
         "on-click-right": "toggle",
