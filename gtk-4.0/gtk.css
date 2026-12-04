@@ -1,0 +1,211 @@
+/* Carbonfox Compact — GTK4 / libadwaita overrides on top of Adwaita dark */
+
+@define-color theme_bg_color #161616;
+@define-color theme_fg_color #f2f4f8;
+@define-color theme_base_color #0c0c0c;
+@define-color theme_text_color #f2f4f8;
+@define-color theme_selected_bg_color #78a9ff;
+@define-color theme_selected_fg_color #0c0c0c;
+@define-color insensitive_bg_color #161616;
+@define-color insensitive_fg_color #6e6f70;
+@define-color borders #353535;
+@define-color unfocused_borders #252525;
+@define-color warning_color #08bdba;
+@define-color error_color #ee5396;
+@define-color success_color #25be6a;
+@define-color link_color #33b1ff;
+
+@define-color accent_color #78a9ff;
+@define-color accent_bg_color #78a9ff;
+@define-color accent_fg_color #0c0c0c;
+@define-color window_bg_color #161616;
+@define-color window_fg_color #f2f4f8;
+@define-color view_bg_color #0c0c0c;
+@define-color view_fg_color #f2f4f8;
+@define-color headerbar_bg_color #0c0c0c;
+@define-color headerbar_fg_color #f2f4f8;
+@define-color headerbar_border_color #353535;
+@define-color headerbar_backdrop_color #0c0c0c;
+@define-color headerbar_shade_color rgba(0, 0, 0, 0.35);
+@define-color sidebar_bg_color #161616;
+@define-color sidebar_fg_color #f2f4f8;
+@define-color sidebar_backdrop_color #161616;
+@define-color card_bg_color #252525;
+@define-color card_fg_color #f2f4f8;
+@define-color popover_bg_color #161616;
+@define-color popover_fg_color #f2f4f8;
+@define-color dialog_bg_color #161616;
+@define-color dialog_fg_color #f2f4f8;
+@define-color destructive_bg_color #ee5396;
+@define-color destructive_fg_color #0c0c0c;
+@define-color success_bg_color #25be6a;
+@define-color success_fg_color #0c0c0c;
+@define-color warning_bg_color #08bdba;
+@define-color warning_fg_color #0c0c0c;
+@define-color error_bg_color #ee5396;
+@define-color error_fg_color #0c0c0c;
+
+window,
+.background {
+    background-color: @window_bg_color;
+    color: @window_fg_color;
+}
+
+headerbar {
+    min-height: 32px;
+    padding: 0 6px;
+    background-color: @headerbar_bg_color;
+    color: @headerbar_fg_color;
+    border-color: @headerbar_border_color;
+    box-shadow: none;
+}
+
+headerbar button {
+    min-height: 24px;
+    padding: 2px 6px;
+}
+
+button {
+    min-height: 22px;
+    min-width: 22px;
+    padding: 2px 8px;
+    border: 1px solid @borders;
+    border-radius: 5px;
+    background-color: #252525;
+    color: @window_fg_color;
+}
+
+button:hover {
+    background-color: #353535;
+}
+
+button:active,
+button:checked {
+    background-color: @accent_bg_color;
+    color: @accent_fg_color;
+    border-color: @accent_bg_color;
+}
+
+button:disabled {
+    background-color: #161616;
+    color: @insensitive_fg_color;
+}
+
+button.suggested-action {
+    background-color: @accent_bg_color;
+    color: @accent_fg_color;
+}
+
+button.destructive-action {
+    background-color: @destructive_bg_color;
+    color: @destructive_fg_color;
+}
+
+entry,
+spinbutton,
+dropdown > button,
+combobox button {
+    min-height: 24px;
+    padding: 2px 6px;
+    border: 1px solid @borders;
+    border-radius: 5px;
+    background-color: @view_bg_color;
+    color: @view_fg_color;
+}
+
+entry:focus,
+spinbutton:focus {
+    border-color: @accent_bg_color;
+}
+
+popover,
+popover > contents {
+    padding: 2px;
+    background-color: @popover_bg_color;
+    color: @popover_fg_color;
+    border: 1px solid @borders;
+}
+
+popover.menu modelbutton,
+modelbutton {
+    min-height: 20px;
+    padding: 3px 8px;
+}
+
+popover.menu modelbutton:hover,
+modelbutton:hover {
+    background-color: #2a2a2a;
+}
+
+row {
+    min-height: 30px;
+    padding-top: 4px;
+    padding-bottom: 4px;
+}
+
+list row {
+    min-height: 30px;
+}
+
+.card,
+.boxed-list {
+    background-color: @card_bg_color;
+    color: @card_fg_color;
+    border: 1px solid @borders;
+    border-radius: 8px;
+}
+
+toolbar {
+    padding: 2px;
+}
+
+toolbutton {
+    min-height: 22px;
+    min-width: 22px;
+    padding: 2px;
+}
+
+notebook > header > tabs > tab {
+    min-height: 22px;
+    padding: 3px 8px;
+}
+
+columnview > header > button {
+    min-height: 20px;
+    padding: 2px 6px;
+}
+
+textview,
+textview text {
+    background-color: @view_bg_color;
+    color: @view_fg_color;
+}
+
+scrollbar slider {
+    min-width: 6px;
+    min-height: 6px;
+    border-radius: 999px;
+    background-color: #535353;
+}
+
+scrollbar slider:hover {
+    background-color: @accent_bg_color;
+}
+
+selection {
+    background-color: @accent_bg_color;
+    color: @accent_fg_color;
+}
+
+tooltip,
+tooltip.background {
+    background-color: #0c0c0c;
+    color: @window_fg_color;
+    border: 1px solid @borders;
+}
+
+separator {
+    min-width: 1px;
+    min-height: 1px;
+    background-color: @borders;
+}

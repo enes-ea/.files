@@ -107,8 +107,18 @@
   },
   {
     "type": "file",
+    "src": "gtk-4.0/gtk.css",
+    "dst": "gtk-4.0/gtk.css"
+  },
+  {
+    "type": "file",
     "src": "gtk-3.0/settings.ini",
     "dst": "gtk-3.0/settings.ini"
+  },
+  {
+    "type": "file",
+    "src": "gtk-3.0/gtk.css",
+    "dst": "gtk-3.0/gtk.css"
   },
   {
     "type": "dir",
