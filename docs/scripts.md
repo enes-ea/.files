@@ -188,11 +188,10 @@ Requires `dig`, `curl`, and `gawk`.
 
 ### VPN
 
-- `univpn` — connect to the university VPN with `openconnect` and route only
-  the listed subnets through `vpn-slice`.
-- `univpn-pc` — same, with the smaller desktop subnet list.
+- `univpn` — connect to the university VPN with `openconnect` and route the
+  desktop subnet list through `vpn-slice`.
 
-Both are specific to the author's institution and credentials. Requires
+This is specific to the author's institution and credentials. Requires
 `openconnect` and `vpn-slice`.
 
 ### Shell aliases
