@@ -16,5 +16,5 @@ case "${actions[$selected]}" in
     suspend) systemctl suspend ;;
     reboot) systemctl reboot ;;
     poweroff) systemctl poweroff ;;
-    quit) mmsg quit ;;
+    quit) mmsg dispatch quit ;;
 esac
