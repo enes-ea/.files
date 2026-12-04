@@ -9,16 +9,25 @@
 
 #bar {
     background: none;
-    padding: 0 14px;
+    margin: 6px 10px;
 }
 
 #workspaces button {
-    min-width: 20px;
-    padding: 0 8px;
-    margin: 0 2px;
+    padding: 0 12px;
+    margin: 3px;
+    background: none;
+    border-radius: 4px;
+    color: @overlay2;
+}
+
+#workspaces button.empty {
+    background: none;
+    color: @overlay0;
+}
+
+#workspaces button.occupied {
     background: @surface0;
-    border-radius: 4;
-    color: @subtext1;
+    color: @text;
 }
 
 #workspaces button:hover {
@@ -37,15 +46,59 @@
 }
 
 #clock,
+#layout,
 #volume,
 #mem,
 #cpu,
 #network,
+#hideclients,
+#custom-updates,
 #tray {
-    padding: 0 8px;
-    margin: 0 2px;
+    padding: 0 12px;
+    margin: 3px;
     background: @surface0;
+    border-radius: 4px;
+}
+
+#clock {
     color: @text;
+}
+
+#layout {
+    background: @surface1;
+    color: @blue;
+}
+
+#cpu {
+    color: @yellow;
+}
+
+#mem {
+    color: @green;
+}
+
+#volume {
+    color: @mauve;
+}
+
+#network {
+    color: @sky;
+}
+
+#custom-updates {
+    color: @peach;
+}
+
+#hideclients {
+    color: @lavender;
+}
+
+#network.wifi {
+    color: @sky;
+}
+
+#network.ethernet {
+    color: @green;
 }
 
 #network.disconnected {
@@ -55,16 +108,18 @@
 
 menu {
     background-color: @base;
-    border-color: @surface1;
-    border-radius: 6px;
-    font-size: 14px;
+    border-radius: 4px;
+    font-size: 15px;
+    padding: 4px;
 }
 
 menuitem {
     color: @text;
+    padding: 4px 10px;
+    border-radius: 3px;
 }
 
 menuitem:hover {
-    background-color: @surface1;
+    background-color: @surface0;
     color: @text;
 }

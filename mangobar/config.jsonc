@@ -1,17 +1,20 @@
 {
-    "layer": "top",
-    "position": "top",
+    "layer": "overlay",
+    "position": "bottom",
     "show-on-mod": true,
-    "height": 30,
+    "height": 36,
     "sys-interval": 2,
 
     "modules-left": [
-        "clock#time"
+        "clock#time",
+        "layout"
     ],
     "modules-center": [
         "workspaces"
     ],
     "modules-right": [
+        "custom/updates",
+        "hideclients",
         "cpu",
         "memory",
         "pulseaudio",
@@ -22,6 +25,7 @@
     "workspaces": {
         "hide-empty": true,
         "tag-names": ["1", "2", "3", "4", "5", "6", "7", "8", "9"],
+        "overview-label": "OVERVIEW",
         "on-click": "activate",
         "on-click-right": "toggle",
         "scroll-interval": 100,
@@ -31,36 +35,52 @@
     "clock#time": {
         "format": "{:L%d %B %A, %H:%M}"
     },
+    "layout": {
+        "format": "{}"
+    },
+    "hideclients": {
+        "format": "󰖯 {}"
+    },
+    "custom/updates": {
+        "exec": "checkupdates | wc -l",
+        "interval": 3600,
+        "signal": 8,
+        "format": "󰮯 {}",
+        "on-click": "kitty --app-id kitty-update -e paru -Syu --devel --combinedupgrade --sudoloop && pkill -RTMIN+8 mangobar"
+    },
     "cpu": {
         "interval": 3,
         "format": "󰻠 {usage}%",
-        "on-click": "foot btop"
+        "on-click": "mmsg dispatch toggle_named_scratchpad,kitty-btop,none,kitty --session ~/.files/kitty/sessions/btop.conf --app-id kitty-btop"
     },
     "memory": {
         "interval": 3,
         "format": "󰍛 {}%",
-        "on-click": "kitty btop"
+        "on-click": "mmsg dispatch toggle_named_scratchpad,kitty-btop,none,kitty --session ~/.files/kitty/sessions/btop.conf --app-id kitty-btop"
     },
     "pulseaudio": {
-        "format": "{icon} {volume}%",
-        "format-muted": "󰝟 {volume}%",
+        "format": "{icon} {volume}% {bt}",
+        "format-muted": "{icon} {volume}% {bt}",
+        "icon-muted": "󰝟",
+        "icon-bluetooth": "󰂯",
         "icons": ["󰕿", "󰖀", "󰕾"],
         "scroll-step": 2,
-        "on-click": "pavucontrol",
-        "on-click-right": "pamixer -t"
+        "on-click": "pwvucontrol",
+        "on-click-right": "wpctl set-mute @DEFAULT_SINK@ toggle"
     },
     "network": {
         "format": "{icon}",
-        "format-wifi": "{icon}",
+        "format-wifi": "{icon} {ssid}",
+        "format-ethernet": "{icon}",
         "format-disconnected": "{icon}",
         "icon-wifi": "󰤨",
         "icon-ethernet": "󰈀",
         "icon-disconnected": "󰖪",
-        "format-alt": "{ifname} · {ipaddr}",
-        "interval": 15
+        "format-alt": "↓{down} ↑{up}",
+        "interval": 5
     },
     "tray": {
-        "icon-size": 13,
+        "icon-size": 15,
         "spacing": 10
     }
 }
