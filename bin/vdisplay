@@ -1,0 +1,140 @@
+#!/usr/bin/env bash
+# Create, configure, or destroy a virtual (headless) output.
+#
+# Usage: vdisplay [on|off|status|toggle]
+#   on      create the virtual output if needed and configure it
+#   off     destroy virtual outputs
+#   status  show virtual outputs
+#   toggle  destroy if present, otherwise create (default)
+#
+# Environment:
+#   VDISPLAY_MODE   custom mode (default: 1920x1080@60Hz)
+#   VDISPLAY_SCALE  output scale (default: 1)
+#   VDISPLAY_GAP    gap in pixels after the rightmost monitor (default: 0)
+#
+# Requires: mmsg, wlr-randr, jq.
+
+set -euo pipefail
+
+MODE="${VDISPLAY_MODE:-1920x1080@60Hz}"
+SCALE="${VDISPLAY_SCALE:-1}"
+GAP="${VDISPLAY_GAP:-0}"
+
+usage() {
+    cat <<'EOF'
+usage: vdisplay [on|off|status|toggle]
+
+  on      create the virtual output if needed and configure it
+  off     destroy virtual outputs
+  status  show virtual outputs
+  toggle  destroy if present, otherwise create (default)
+
+Environment:
+  VDISPLAY_MODE   custom mode (default: 1920x1080@60Hz)
+  VDISPLAY_SCALE  output scale (default: 1)
+  VDISPLAY_GAP    gap in pixels after the rightmost monitor (default: 0)
+EOF
+}
+
+need() {
+    command -v "$1" >/dev/null 2>&1 || {
+        printf 'vdisplay: missing dependency: %s\n' "$1" >&2
+        exit 1
+    }
+}
+
+need mmsg
+need wlr-randr
+need jq
+
+monitors() {
+    mmsg get all-monitors
+}
+
+headless_output() {
+    monitors | jq -r '.monitors[]
+        | select(.name | test("^HEADLESS-[0-9]+$"))
+        | .name' | head -n1
+}
+
+rightmost_edge() {
+    monitors | jq -r '[.monitors[]
+        | select(.active and ((.name | test("^HEADLESS-")) | not))
+        | (.x + .width)] | max // 0'
+}
+
+wait_for_headless() {
+    local out
+    for _ in $(seq 1 50); do
+        out=$(headless_output)
+        if [[ -n "$out" ]]; then
+            printf '%s\n' "$out"
+            return 0
+        fi
+        sleep 0.1
+    done
+    return 1
+}
+
+create() {
+    local out x
+    out=$(headless_output)
+    if [[ -z "$out" ]]; then
+        mmsg dispatch create_virtual_output >/dev/null
+        out=$(wait_for_headless) || {
+            echo "vdisplay: virtual output did not appear" >&2
+            exit 1
+        }
+    fi
+
+    x=$(( $(rightmost_edge) + GAP ))
+    wlr-randr --output "$out" --on --pos "$x,0" \
+        --scale "$SCALE" --custom-mode "$MODE" >/dev/null
+
+    printf 'virtual display: %s at %s,0 (%s, scale %s)\n' \
+        "$out" "$x" "$MODE" "$SCALE"
+}
+
+destroy() {
+    local out
+    out=$(headless_output)
+    if [[ -z "$out" ]]; then
+        echo "vdisplay: no virtual output"
+        return 0
+    fi
+
+    mmsg dispatch destroy_all_virtual_output >/dev/null
+    printf 'destroyed virtual display: %s\n' "$out"
+}
+
+status() {
+    local lines
+    lines=$(monitors | jq -r '.monitors[]
+        | select(.name | test("^HEADLESS-[0-9]+$"))
+        | "\(.name)  \(.width)x\(.height)  pos \(.x),\(.y)  scale \(.scale)\(if .active then "  (focused)" else "" end)"')
+
+    if [[ -z "$lines" ]]; then
+        echo "vdisplay: no virtual output"
+    else
+        printf '%s\n' "$lines"
+    fi
+}
+
+case "${1:-toggle}" in
+    on) create ;;
+    off) destroy ;;
+    status) status ;;
+    toggle)
+        if [[ -n "$(headless_output)" ]]; then
+            destroy
+        else
+            create
+        fi
+        ;;
+    -h|--help|help) usage ;;
+    *)
+        printf 'vdisplay: unknown argument: %s\n\n' "$1" >&2
+        usage >&2
+        exit 2
+        ;;
+esac

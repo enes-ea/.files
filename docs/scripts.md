@@ -132,6 +132,35 @@ Two-step Fuzzel picker for videos under `~/Files/video`. It lists top-level
 folders plus folders under `shared/`, then files in the selected folder, and
 opens the result in `mpv`. Requires `fuzzel` and `mpv`.
 
+### `vdisplay`
+
+Create, configure, or destroy a virtual headless output. Useful for screen
+sharing a separate 1080p display with a laptop or another device.
+
+```bash
+vdisplay on       # create and configure the virtual output
+vdisplay off      # destroy virtual outputs
+vdisplay status   # show HEADLESS outputs
+vdisplay toggle   # destroy if present, otherwise create (default)
+```
+
+The output is placed to the right of the active physical monitors, so the same
+command works on the desktop and laptop profiles. Defaults can be overridden:
+
+```bash
+VDISPLAY_MODE=2560x1440@60Hz vdisplay on
+VDISPLAY_SCALE=1.25 vdisplay on
+VDISPLAY_GAP=1 vdisplay on
+```
+
+`off` uses `mmsg dispatch destroy_all_virtual_output`, so it destroys every
+virtual output, not just the detected `HEADLESS-*` one. Mango names virtual
+outputs incrementally (`HEADLESS-1`, `HEADLESS-2`, ...); `vdisplay on` prints
+the current name, so use that if your sharing app asks for an output instead of
+offering a picker.
+
+Requires Mango, `mmsg`, `wlr-randr`, and `jq`.
+
 ## DNS helpers
 
 ### `dns-latency`
