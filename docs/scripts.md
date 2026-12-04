@@ -36,8 +36,8 @@ falls back to `find`.
 
 ### `fuzzel-project`
 
-Pick a git repo with Fuzzel and open a three-tab Kitty session configured by
-`kitty/sessions/project.conf`.
+Pick a git repo with Fuzzel and open a five-tab Kitty session configured by
+`kitty/sessions/project.conf` (`edit`, `term`, `docs`, `runner`, `git`).
 
 ```bash
 fuzzel-project [ROOT...]

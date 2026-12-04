@@ -1,5 +1,5 @@
 #!/bin/bash
-# Pick a git repo under the given roots and open a 3-tab kitty session there.
+# Pick a git repo under the given roots and open a 5-tab kitty session there.
 # Usage: fuzzel-project [ROOT...]   (default root: ~/Code)
 
 SESSION="$HOME/.files/kitty/sessions/project.conf"
