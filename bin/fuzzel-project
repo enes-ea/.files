@@ -26,4 +26,4 @@ selected=$(printf '%s\n' "${lines[@]}" |
 dir="${PROJECT_DIRS[$selected]:-}"
 [[ -n "$dir" ]] || exit 0
 
-setsid -f kitty --directory "$dir" --session "$SESSION"
+setsid -f kitty --app-id kitty-project --directory "$dir" --session "$SESSION"
