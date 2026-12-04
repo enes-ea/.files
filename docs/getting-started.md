@@ -30,8 +30,8 @@ Notes:
 - `mango` provides the compositor and `mmsg`; `mangobar` is the status bar.
 - These dotfiles target patched forks of both tools:
   [enes-ea/mango](https://github.com/enes-ea/mango) and
-  [enes-ea/mangobar](https://github.com/enes-ea/mangobar). Build those forks
-  instead of plain upstream if you want identical behavior.
+  [enes-ea/mangobar](https://github.com/enes-ea/mangobar). Those are the
+  versions these configs are tested against.
 - `bind` provides `dig` for the DNS helpers in `bin/`.
 - Install a Tela icon theme (for example `tela-icon-theme`) if Fuzzel icons
   are missing; `fuzzel/fuzzel.ini` uses `Tela-circle-blue-dark`.
