@@ -28,3 +28,10 @@ url   = "remote://*"
 run   = "mime-ext.remote"
 prio  = "high"
 group = "mime"
+
+[opener]
+# xdg-open's generic fallback (used under mango) relies on file(1) and
+# misdetects .pkt/.apkg. gio open uses the shared-mime-info DB instead.
+open = [
+  { run = "gio open %s1", desc = "Open", for = "linux" },
+]
