@@ -7,7 +7,7 @@
 #   -q, --quiet         no output, exit code only
 #   -u, --no-untracked  ignore untracked files
 #   -s, --submodules    include submodules (skipped by default)
-# Default root: ~/Code
+# Default roots: ~/Code and ~/.files
 # Exit: 0 all clean, 1 needs attention, 2 error/no repos.
 
 show_all=0
@@ -44,7 +44,7 @@ while (($#)); do
     esac
     shift
 done
-(( ${#roots[@]} )) || roots=("$HOME/Code")
+(( ${#roots[@]} )) || roots=("$HOME/Code" "$HOME/.files")
 
 repo_dirs() {
     local root=$1
