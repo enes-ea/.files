@@ -123,3 +123,9 @@
     tabs = 2
     line-numbers-left-format = "{nm:>3} "
     line-numbers-right-format = "{np:>3} "
+[credential "https://github.com"]
+	helper = 
+	helper = !/usr/bin/gh auth git-credential
+[credential "https://gist.github.com"]
+	helper = 
+	helper = !/usr/bin/gh auth git-credential
