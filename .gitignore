@@ -12,7 +12,7 @@ bin/uv
 bin/uvx
 bin/bun
 bin/bunx
-bin/repos
+bin/rp
 
 # Python cache
 __pycache__/
