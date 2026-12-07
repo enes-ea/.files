@@ -62,7 +62,7 @@
       "src": "https://github.com/jakewvincent/mkdnflow.nvim"
     },
     "neogit": {
-      "rev": "ebbfc8756d584b2b62b9919865b0bc3abeb5b81c",
+      "rev": "08e2f8f47de81ec9936633008ae6bbd9327a5fc5",
       "src": "https://github.com/NeogitOrg/neogit"
     },
     "nightfox.nvim": {
