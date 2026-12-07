@@ -173,5 +173,10 @@
     "type": "dir",
     "src": "yt-dlp",
     "dst": "yt-dlp"
+  },
+  {
+    "type": "file",
+    "src": "obsidian/user-flags.conf",
+    "dst": "obsidian/user-flags.conf"
   }
 ]
