@@ -87,7 +87,8 @@ steps are in [docs/getting-started.md](docs/getting-started.md).
   which is gitignored and holds the local identity/signing overrides.
 - **Theme.** Carbonfox theme files live next to each app (`bat/themes`,
   `btop/themes`, `fish/themes`, `kitty/kitty.conf`, `nvim` via Nightfox,
-  `gtk-*`, `qt6ct`, `fuzzel`, `mangobar`, `surge`, `vivid`, `yazi`, `delta`).
+  `gtk-*`, `qt6ct`, `fuzzel`, `mangobar`, `mangohud`, `surge`, `vivid`,
+  `yazi`, `delta`).
 
 ## Troubleshooting
 

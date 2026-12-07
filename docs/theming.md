@@ -38,6 +38,7 @@ The colors used most often across the configs:
 | delta | `delta/carbonfox.gitconfig` | `features = carbonfox` and `syntax-theme = carbonfox` in `gitconfig`. |
 | eza | `eza/theme.yml` | Loaded from the linked `~/.config/eza/` directory. |
 | btop | `btop/themes/carbonfox.theme` | Absolute `color_theme` path in `btop/btop.conf`. |
+| MangoHud | `mangohud/MangoHud.conf`, `mangohud/presets.conf` | Linked to `~/.config/MangoHud/`. `preset=1,2` starts minimal; `Shift_R+F10` cycles minimal/full, `Shift_R+F12` hides the HUD. |
 | Yazi | `yazi/theme.toml` | Inline colors plus a `syntect_theme` pointing at the bat theme. |
 | Fuzzel | `fuzzel/fuzzel.ini` | Inline `[colors]` section. |
 | Mako | `mako/config` | Inline color keys. |

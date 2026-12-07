@@ -11,6 +11,11 @@
   },
   {
     "type": "dir",
+    "src": "mangohud",
+    "dst": "MangoHud"
+  },
+  {
+    "type": "dir",
     "src": "kitty",
     "dst": "kitty"
   },
