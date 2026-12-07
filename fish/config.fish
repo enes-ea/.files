@@ -1,5 +1,19 @@
 set -g fish_greeting
 
+# ---- keychain: one ssh-agent for all terminals ----
+# $SHELL is /bin/bash, so force keychain's fish output dialect.
+if status is-interactive
+    begin
+        set -lx SHELL fish
+        keychain add --eval --quiet git | source
+    end
+else if status is-login
+    begin
+        set -lx SHELL fish
+        keychain add --eval --quiet --noask | source
+    end
+end
+
 # ---- toolchain homes (XDG) ----
 set -gx RUSTUP_HOME "$HOME/.local/share/rustup"
 set -gx CARGO_HOME "$HOME/.local/share/cargo"

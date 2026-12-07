@@ -1,7 +1,5 @@
 function kc
-    set -l old_shell $SHELL
-    set -gx SHELL fish
-    keychain --eval --quiet git E2F0AA32BE0C869C | source
-    set -gx SHELL $old_shell
+    set -lx SHELL fish
+    keychain add --eval --quiet git | source
 end
 
