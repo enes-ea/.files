@@ -120,7 +120,7 @@ After deploying and bootstrapping, log out and back in, then check:
 
 ```bash
 dot-bootstrap          # run again; should report files already installed
-repos                  # git repo status helper
+rp                     # git repository dashboard
 fuzzel-keybinds        # keybind search; confirms Keybinds doc is found
 ```
 

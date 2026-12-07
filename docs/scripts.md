@@ -6,26 +6,31 @@ Fish functions live in `fish/functions/`.
 
 ## Repository and project helpers
 
-### `repos`
+### `rp`
 
-Check git repositories for local changes, unpushed/unpulled commits, stashes,
-and missing upstreams.
+A bordered, mouse-friendly Git repository dashboard with status, statistics, and
+GitHub/local contribution heatmaps. The installed binary lives at `bin/rp`.
 
 ```bash
-repos [-a] [--fetch] [--json] [-q] [-u] [-s] [ROOT...]
+rp                      # interactive TUI
+rp --plain              # classic text report
+rp --json               # machine-readable output
+rp --fetch --plain      # fetch before reporting (network)
+rp [-a] [--json] [-q] [--no-mouse] [ROOT...]
 ```
 
-- `-a, --all` — show clean repos too.
+- `-a, --all` — show clean repositories too.
 - `--fetch` — fetch before checking (network).
-- `--json` — machine-readable output (requires `jq`).
+- `--json` — machine-readable output.
 - `-q, --quiet` — exit code only.
 - `-u, --no-untracked` — ignore untracked files.
 - `-s, --submodules` — include submodules.
-- Default root: `~/Code`.
+- `--no-mouse` — disable mouse hover and click support.
+- Default roots: `~/Code` and `~/.files`.
 
 Exit codes: `0` all clean, `1` something needs attention, `2` error or no
-repos found. Requires `git`, `fd` (optional; falls back to `find`), and `jq` for
-JSON output.
+repositories found. Requires `git`; the GitHub heatmap uses `gh` or
+`GITHUB_TOKEN`/`GH_TOKEN`. Config lives at `~/.config/rp/config.toml`.
 
 ### `project-lib.sh`
 
