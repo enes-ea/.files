@@ -50,6 +50,57 @@ need mmsg
 need wlr-randr
 need jq
 
+# --- SSH/non-session bootstrap -------------------------------------
+# The compositor exports MANGO_INSTANCE_SIGNATURE and WAYLAND_DISPLAY to the
+# terminals it spawns, but an SSH shell never inherits them. Rediscover the
+# sockets from $XDG_RUNTIME_DIR so this works from anywhere as the same user.
+mmsg_ok() { MANGO_INSTANCE_SIGNATURE=$1 mmsg get version >/dev/null 2>&1; }
+wlr_ok()  { WAYLAND_DISPLAY=$1 wlr-randr       >/dev/null 2>&1; }
+
+detect_env() {
+    if [[ -z "${XDG_RUNTIME_DIR:-}" || ! -d "$XDG_RUNTIME_DIR" ]]; then
+        XDG_RUNTIME_DIR="/run/user/$(id -u)"
+    fi
+    export XDG_RUNTIME_DIR
+
+    # Drop inherited values that no longer answer (compositor restarted).
+    if [[ -n "${MANGO_INSTANCE_SIGNATURE:-}" ]] && ! mmsg_ok "$MANGO_INSTANCE_SIGNATURE"; then
+        unset MANGO_INSTANCE_SIGNATURE
+    fi
+    if [[ -n "${WAYLAND_DISPLAY:-}" ]] && ! wlr_ok "$WAYLAND_DISPLAY"; then
+        unset WAYLAND_DISPLAY
+    fi
+
+    if [[ -z "${MANGO_INSTANCE_SIGNATURE:-}" ]]; then
+        for s in "$XDG_RUNTIME_DIR"/mango-*.sock; do
+            if [[ -S $s ]] && mmsg_ok "$s"; then
+                export MANGO_INSTANCE_SIGNATURE=$s
+                break
+            fi
+        done
+    fi
+    if [[ -z "${WAYLAND_DISPLAY:-}" ]]; then
+        for s in "$XDG_RUNTIME_DIR"/wayland-[0-9]*; do
+            if [[ -S $s ]] && wlr_ok "${s##*/}"; then
+                export WAYLAND_DISPLAY=${s##*/}
+                break
+            fi
+        done
+    fi
+
+    if [[ -z "${MANGO_INSTANCE_SIGNATURE:-}" || -z "${WAYLAND_DISPLAY:-}" ]]; then
+        printf 'vdisplay: cannot find the running mango session in %s\n' \
+            "$XDG_RUNTIME_DIR" >&2
+        [[ -n "${MANGO_INSTANCE_SIGNATURE:-}" ]] || \
+            printf '  no working %s/mango-*.sock (is mango running?)\n' "$XDG_RUNTIME_DIR" >&2
+        [[ -n "${WAYLAND_DISPLAY:-}" ]] || \
+            printf '  no working %s/wayland-* socket\n' "$XDG_RUNTIME_DIR" >&2
+        exit 1
+    fi
+}
+
+detect_env
+
 monitors() {
     mmsg get all-monitors
 }
