@@ -1,17 +1,23 @@
 #!/usr/bin/env bash
-# Create, configure, or destroy a virtual (headless) output.
+# Create, configure, or destroy a virtual (headless) output, and optionally
+# run with only that output active.
 #
-# Usage: vdisplay [on|off|status|toggle]
+# Usage: vdisplay [on|off|status|toggle|solo|restore]
 #   on      create the virtual output if needed and configure it
 #   off     destroy virtual outputs
 #   status  show virtual outputs
 #   toggle  destroy if present, otherwise create (default)
+#   solo    disable every physical output, leaving only the virtual one
+#   restore re-enable the physical outputs disabled by 'solo'
 #
 # Environment:
 #   VDISPLAY_NAME   output name (default: HEADLESS-1)
 #   VDISPLAY_MODE   custom mode (default: 1920x1080@60Hz)
 #   VDISPLAY_SCALE  output scale (default: 1)
 #   VDISPLAY_GAP    gap in pixels after the rightmost monitor (default: 0)
+#
+# 'solo' stores the physical outputs' state in
+# $XDG_RUNTIME_DIR/vdisplay-solo.json so 'restore' can put everything back.
 #
 # Requires: mmsg, wlr-randr, jq.
 
@@ -24,12 +30,14 @@ NAME="${VDISPLAY_NAME:-HEADLESS-1}"
 
 usage() {
     cat <<'EOF'
-usage: vdisplay [on|off|status|toggle]
+usage: vdisplay [on|off|status|toggle|solo|restore]
 
   on      create the virtual output if needed and configure it
   off     destroy virtual outputs
   status  show virtual outputs
   toggle  destroy if present, otherwise create (default)
+  solo    disable every physical output, leaving only the virtual one
+  restore re-enable the physical outputs disabled by 'solo'
 
 Environment:
   VDISPLAY_NAME   output name (default: HEADLESS-1)
@@ -101,6 +109,8 @@ detect_env() {
 
 detect_env
 
+STATE="$XDG_RUNTIME_DIR/vdisplay-solo.json"
+
 monitors() {
     mmsg get all-monitors
 }
@@ -118,9 +128,173 @@ any_headless() {
 }
 
 rightmost_edge() {
+    # A monitor reports width 0 once it has been removed from the layout
+    # (disabled); 'active' only means it is the selected monitor, so it
+    # cannot be used to tell whether an output is enabled.
     monitors | jq -r '[.monitors[]
-        | select(.active and ((.name | test("^HEADLESS-")) | not))
+        | select(.width > 0 and ((.name | test("^HEADLESS-")) | not))
         | (.x + .width)] | max // 0'
+}
+
+# Enabled physical outputs (everything that is not a HEADLESS-* device).
+enabled_physical_outputs() {
+    wlr-randr --json | jq -r '.[]
+        | select((.name | test("^HEADLESS-")) | not)
+        | select(.enabled)
+        | .name'
+}
+
+# Physical outputs that are currently disabled.
+disabled_physical_outputs() {
+    wlr-randr --json | jq -r '.[]
+        | select((.name | test("^HEADLESS-")) | not)
+        | select(.enabled | not)
+        | .name'
+}
+
+# Snapshot the physical outputs (mode, position, scale, transform) plus the
+# virtual output's current tag view, so restore can put everything back.
+save_solo_state() {
+    local mons tags focus tmp
+    mons=$(wlr-randr --json | jq -c '[ .[]
+        | select((.name | test("^HEADLESS-")) | not)
+        | select(.enabled)
+        | { name,
+            position,
+            scale,
+            transform,
+            adaptive_sync,
+            mode: ([.modes[] | select(.current)][0]
+                   | {width, height, refresh}) } ]')
+    tags=$(mmsg get tags "$NAME" 2>/dev/null \
+        | jq -c '.active_tags // []' 2>/dev/null || printf '[]')
+    # Remember the selected monitor so restore can give focus back to it.
+    focus=$(monitors | jq -r '[.monitors[] | select(.active)][0].name // empty')
+    tmp="$STATE.tmp.$$"
+    jq -n --argjson monitors "$mons" --argjson tags "$tags" --arg focus "$focus" \
+        '{monitors: $monitors, virtual_tags: $tags, focus: $focus}' > "$tmp"
+    mv "$tmp" "$STATE"
+}
+
+# Physical output rows from the state file as TSV:
+# name, x, y, scale, transform, adaptive_sync, width, height, refresh
+state_tsv() {
+    jq -r '.monitors[]
+        | [ .name,
+            .position.x, .position.y,
+            .scale, .transform,
+            (if .adaptive_sync then "enabled" else "disabled" end),
+            (.mode.width // ""), (.mode.height // ""),
+            (.mode.refresh // "") ]
+        | @tsv' "$STATE"
+}
+
+solo() {
+    create
+
+    if [[ ! -f "$STATE" && -n "$(enabled_physical_outputs)" ]]; then
+        save_solo_state
+    fi
+
+    local out
+    local -a phys=()
+    mapfile -t phys < <(enabled_physical_outputs)
+    for out in "${phys[@]}"; do
+        [[ -n $out ]] || continue
+        wlr-randr --output "$out" --off >/dev/null
+        printf 'disabled display: %s\n' "$out"
+    done
+
+    # With no physical output left, put the virtual desktop at the origin.
+    wlr-randr --output "$NAME" --pos 0,0 >/dev/null
+    # Show every tag so windows migrated from the physical outputs are visible.
+    local mask
+    mask=$(mmsg get tags "$NAME" 2>/dev/null \
+        | jq -r '[.tags[].index] | map(tostring) | join("|")' 2>/dev/null \
+        || true)
+    if [[ -n $mask ]]; then
+        mmsg dispatch "viewcrossmon,$mask,name:$NAME" >/dev/null 2>&1 \
+            || printf 'vdisplay: could not switch %s to all tags\n' "$NAME" >&2
+    fi
+    mmsg dispatch "focusmon,name:$NAME" >/dev/null 2>&1 || true
+
+    printf 'solo: only %s is active (run '\''vdisplay restore'\'' to undo)\n' \
+        "$NAME"
+}
+
+restore() {
+    local name x y scale transform sync w h r mask cur total focus
+    local -a names=() mode_args=()
+
+    if [[ ! -f "$STATE" ]]; then
+        mapfile -t names < <(disabled_physical_outputs)
+        if ((${#names[@]} == 0)); then
+            echo "vdisplay: nothing to restore"
+            return 0
+        fi
+        for name in "${names[@]}"; do
+            mmsg dispatch "enable_monitor,name:$name" >/dev/null
+            printf 'restored display: %s\n' "$name"
+        done
+    else
+        # First pass: re-enable the outputs and restore mode/scale/transform.
+        # A freshly enabled output ignores --pos in the same request, so the
+        # positions are applied in a second pass below.
+        while IFS=$'\t' read -r name x y scale transform sync w h r; do
+            [[ -n $name ]] || continue
+            mode_args=()
+            if [[ -n $w && -n $h ]]; then
+                mode_args=(--custom-mode "${w}x${h}@${r}Hz")
+            fi
+            if ! wlr-randr --output "$name" --on \
+                --scale "$scale" --transform "$transform" \
+                --adaptive-sync "$sync" "${mode_args[@]}" >/dev/null 2>&1; then
+                # Never leave a display dark because the exact mode was rejected.
+                wlr-randr --output "$name" --on --preferred \
+                    --scale "$scale" --transform "$transform" >/dev/null
+            fi
+        done < <(state_tsv)
+
+        # Second pass: put each output back at its saved position.
+        while IFS=$'\t' read -r name x y _; do
+            [[ -n $name ]] || continue
+            wlr-randr --output "$name" --pos "$x,$y" >/dev/null
+            printf 'restored display: %s at %s,%s\n' "$name" "$x" "$y"
+        done < <(state_tsv)
+    fi
+
+    # Undo the "show all tags" switch, but only if the tag view is still the
+    # all-tags view (i.e. it wasn't changed manually while in solo mode).
+    if [[ -f "$STATE" ]]; then
+        mask=$(jq -r '.virtual_tags // [] | map(tostring) | join("|")' "$STATE")
+        read -r cur total < <(mmsg get tags "$NAME" 2>/dev/null \
+            | jq -r '"\(.active_tags | length) \(.tags | length)"' 2>/dev/null \
+            || echo "0 0")
+        if [[ -n $mask && ${cur:-0} -ge ${total:-0} && ${total:-0} -gt 0 ]]; then
+            mmsg dispatch "viewcrossmon,$mask,name:$NAME" >/dev/null 2>&1 || true
+        fi
+    fi
+
+    # Move the virtual output back to the right of the physical ones.
+    x=$(( $(rightmost_edge) + GAP ))
+    wlr-randr --output "$NAME" --pos "$x,0" >/dev/null
+
+    # Give keyboard focus back to the monitor selected before solo. The
+    # viewcrossmon above switches the selection to the virtual output, which
+    # would otherwise send new windows and workspace keys to it.
+    if [[ -f "$STATE" ]]; then
+        focus=$(jq -r '.focus // empty' "$STATE" 2>/dev/null || true)
+    else
+        focus=$(wlr-randr --json | jq -r '[ .[]
+            | select((.name | test("^HEADLESS-")) | not)
+            | select(.enabled) ][0].name // empty')
+    fi
+    if [[ -n $focus ]]; then
+        mmsg dispatch "focusmon,name:$focus" >/dev/null 2>&1 || true
+    fi
+
+    rm -f "$STATE"
+    printf 'virtual display: %s at %s,0\n' "$NAME" "$x"
 }
 
 wait_for_named() {
@@ -161,6 +335,13 @@ create() {
 
 destroy() {
     local out
+
+    # Never remove the virtual output while it is the only active display.
+    if [[ -f "$STATE" ]]; then
+        printf 'vdisplay: restoring physical outputs first\n'
+        restore
+    fi
+
     out=$(any_headless)
     if [[ -z "$out" ]]; then
         echo "vdisplay: no virtual output"
@@ -182,12 +363,18 @@ status() {
     else
         printf '%s\n' "$lines"
     fi
+
+    if [[ -f "$STATE" ]]; then
+        echo "solo: active (physical outputs disabled; run 'vdisplay restore')"
+    fi
 }
 
 case "${1:-toggle}" in
     on) create ;;
     off) destroy ;;
     status) status ;;
+    solo) solo ;;
+    restore) restore ;;
     toggle)
         if [[ -n "$(named_output)" ]]; then
             destroy
