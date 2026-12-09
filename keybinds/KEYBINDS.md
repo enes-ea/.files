@@ -119,7 +119,8 @@
 | `Super+S` | — | — | toggle_named_scratchpad: kitty-surge | — | — | Mango-only |
 | `Super+C` | — | — | toggle_named_scratchpad: qalculate-gtk | — | — | Mango-only |
 | `Super+B` | — | — | toggle_named_scratchpad: kitty-btop | — | — | Mango-only |
-| `Super+M` | — | — | toggle_named_scratchpad: Spotify | — | — | Mango-only |
+| `Super+M` | — | — | toggle_named_scratchpad: Spotifast | — | — | Mango-only |
+| `Super+Alt+M` | — | — | toggle_named_scratchpad: Spotify | — | — | Mango-only |
 | `Super+Y` | — | — | toggle_named_scratchpad: kitty-notes (nvim) | — | — | Mango-only |
 | `Super+K` | — | — | fuzzel-keybinds (keybind search) | — | — | Mango-only |
 | `Super+Q` | — | — | fuzzel-search (web search, `!yt` `!gh` `!git`) | — | — | Mango-only |

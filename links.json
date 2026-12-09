@@ -178,5 +178,15 @@
     "type": "file",
     "src": "obsidian/user-flags.conf",
     "dst": "obsidian/user-flags.conf"
+  },
+  {
+    "type": "file",
+    "src": "spotify/spotify-launcher.conf",
+    "dst": "spotify-launcher.conf"
+  },
+  {
+    "type": "file",
+    "src": "spotifast/settings.json",
+    "dst": "spotifast/settings.json"
   }
 ]
