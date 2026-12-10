@@ -1,10 +1,32 @@
 #!/bin/bash
-# Pick a git repo under the given roots and open a 5-tab kitty session there.
+# Pick a git repo under the given roots and open a kitty session there.
 # Usage: fuzzel-project [ROOT...]   (default root: ~/Code)
 
-SESSION="$HOME/.files/kitty/sessions/project.conf"
+SESSIONS_DIR="$HOME/.files/kitty/sessions"
+SESSION_MAP="$SESSIONS_DIR/sessions.map"
+SESSION="$SESSIONS_DIR/project.conf"
 
 source "$(dirname "$(readlink -f "$0")")/project-lib.sh"
+
+# Resolve a session file for a repo from sessions.map: "<path-or-glob> <session>".
+# Globs use bash pattern matching; relative session names resolve under
+# $SESSIONS_DIR; the first matching line wins.
+session_for() {
+    local dir=$1 pattern file
+    [[ -r "$SESSION_MAP" ]] || return 1
+    while read -r pattern file; do
+        [[ -z "$pattern" || "$pattern" == \#* ]] && continue
+        [[ -n "$file" ]] || continue
+        pattern="${pattern/#\~/$HOME}"
+        file="${file/#\~/$HOME}"
+        [[ "$file" == /* ]] || file="$SESSIONS_DIR/$file"
+        if [[ "$dir" == $pattern ]]; then
+            printf '%s\n' "$file"
+            return 0
+        fi
+    done < "$SESSION_MAP"
+    return 1
+}
 
 if ! project_entries "$@"; then
     roots=("$@")
@@ -26,4 +48,9 @@ selected=$(printf '%s\n' "${lines[@]}" |
 dir="${PROJECT_DIRS[$selected]:-}"
 [[ -n "$dir" ]] || exit 0
 
-setsid -f kitty --app-id kitty-project --directory "$dir" --session "$SESSION"
+if resolved=$(session_for "$dir") && [[ -n "$resolved" ]]; then
+    SESSION="$resolved"
+fi
+
+setsid -f kitty --app-id "kitty-$(basename "$SESSION" .conf)" \
+    --directory "$dir" --session "$SESSION"

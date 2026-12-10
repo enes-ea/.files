@@ -44,6 +44,12 @@ falls back to `find`.
 Pick a git repo with Fuzzel and open a five-tab Kitty session configured by
 `kitty/sessions/project.conf` (`edit`, `term`, `docs`, `runner`, `git`).
 
+Per-repo sessions are selected by `kitty/sessions/sessions.map`, whose lines
+are `<repo path or glob> <session file>` and where the first match wins. For
+example, `~/Code/Work/LabOps` opens `kitty/sessions/labops.conf` (opencode,
+`lab-sv`, `lab-ws`, shell). Repos without a match fall back to
+`project.conf`.
+
 ```bash
 fuzzel-project [ROOT...]
 ```

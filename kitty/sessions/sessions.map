@@ -1,0 +1,8 @@
+# Session selection for bin/fuzzel-project.
+#
+# Format: <repo path or glob>    <session file>
+# - Paths and globs are bash patterns (~ is expanded, * matches).
+# - Relative session names resolve under ~/.files/kitty/sessions/.
+# - The first matching line wins; fallback is project.conf.
+
+~/Code/Work/LabOps    labops.conf
