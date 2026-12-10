@@ -228,8 +228,9 @@ Requires `dig`, `curl`, and `gawk`.
 
 ### VPN
 
-- `univpn` — connect to the university VPN with `openconnect` and route the
-  desktop subnet list through `vpn-slice`.
+- `univpn` — connect to the university VPN with `openconnect` as a full tunnel
+  (all internet IPv4 traffic through `vpn-slice`). Use `univpn --split` for the
+  old split-tunnel behavior that only routes the desktop subnet list.
 
 This is specific to the author's institution and credentials. Requires
 `openconnect` and `vpn-slice`.
