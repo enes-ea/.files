@@ -51,3 +51,7 @@ mpv/fonts/
 # yazi plugins/flavors (see yazi/package.toml)
 yazi/plugins/
 yazi/flavors/
+
+# Local tool logs and ad-hoc backups
+/.dot/
+fish/*.bak-*
