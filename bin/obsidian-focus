@@ -1,0 +1,10 @@
+#!/bin/bash
+# Focus an existing Obsidian window, otherwise launch Obsidian.
+set -euo pipefail
+
+id=$(mmsg get all-clients | jq -r '.clients[] | select(.appid == "md.obsidian.Obsidian") | .id' | head -n1)
+if [ -n "$id" ]; then
+    exec mmsg dispatch focusid "client,$id"
+fi
+
+exec setsid /usr/bin/obsidian >/dev/null 2>&1
