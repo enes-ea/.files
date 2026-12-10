@@ -145,7 +145,12 @@
   "queue_width": 360.0,
   "tracklist_compact": false,
   "middle_click_autoscroll": false,
-  "search_history": [],
+  "search_history": [
+    "uplifting post",
+    "uplfi",
+    "post rock study",
+    "accustic"
+  ],
   "show_shortcut_hints": true,
   "web_client_id": "d9db042cb4d34115af6f4326680b77d4",
   "personal_app_nudge_at": null,
