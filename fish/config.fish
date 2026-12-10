@@ -2,10 +2,24 @@ set -g fish_greeting
 
 # ---- keychain: one ssh-agent for all terminals ----
 # $SHELL is /bin/bash, so force keychain's fish output dialect.
+# Keys are non-default names, so list them explicitly (keychain owns the agent).
+# Keychain 3 uses a stable per-host socket, so the warm path only reads the
+# pidfile and probes the agent; Python runs solely when a key is missing.
 if status is-interactive
     begin
         set -lx SHELL fish
-        keychain add --eval --quiet git | source
+
+        # adopt keychain's stable per-host agent env (builtin read, ~0 ms)
+        if test -f ~/.keychain/alpha-fish
+            source ~/.keychain/alpha-fish
+        end
+
+        # probe the live agent (~2 ms); only pay Python when a key is missing
+        set -l ids (ssh-add -l 2>/dev/null)
+        if not string match -q '*enes@work*' -- $ids; or \
+           not string match -q '*enes@personal*' -- $ids
+            keychain add --eval --quiet git id_ed25519_work id_ed25519_personal | source
+        end
     end
 else if status is-login
     begin
