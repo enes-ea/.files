@@ -1,0 +1,63 @@
+# dot manifest for enes-ea/.files
+#
+# Groups:
+#   deps    build/runtime dependencies
+#   tools   everyday CLI and desktop tools
+#   dev     language toolchains
+#   desktop desktop/session packages (also selected automatically by edition)
+#   server  server services
+#
+# Install only one scope:
+#   dot install --only deps
+#   dot install --only tools
+#   dot install --only dev
+
+[packages]
+official = ["git", "curl", "ca-certificates", "jq"]
+
+[packages.arch.groups]
+deps = [
+  "base-devel", "pkgconf", "openssl", "unzip", "gawk",
+]
+tools = [
+  "fish", "kitty", "neovim", "fd", "fzf", "zoxide", "bat", "eza",
+  "git-delta", "btop", "yazi", "vivid", "zathura", "mpv", "yt-dlp",
+  "fuzzel", "mako", "swaybg", "swayidle", "grim", "slurp",
+  "wl-clipboard", "playerctl", "sqlite", "gopass", "bind",
+  "dnscrypt-proxy", "openconnect", "qalculate-gtk", "qt6ct",
+  "ttf-jetbrains-mono-nerd",
+]
+dev = [
+  "go", "rustup", "nodejs", "npm", "uv",
+]
+desktop = []
+server = [
+  "openssh", "ufw", "chrony", "fail2ban",
+]
+
+[packages.arch.aur_groups]
+desktop = [
+  "mangowm-enes-git", "mangobar-enes-git", "helium-browser-bin",
+  "spotify-launcher", "surge", "vpn-slice",
+]
+
+[host.alpha]
+groups = ["deps", "tools", "dev"]
+
+[repos.mango]
+url = "https://github.com/enes-ea/mango"
+dest = "~/Code/Fun/mango"
+branch = "main"
+
+[repos.mangobar]
+url = "https://github.com/enes-ea/mangobar"
+dest = "~/Code/Fun/mangobar"
+branch = "main"
+
+# mango and mangobar binaries are installed from the AUR packages above; these
+# repos are kept for local development only.
+
+[update]
+system = true
+aur = true
+bootstrap = true
