@@ -28,7 +28,7 @@ tools = [
   "ttf-jetbrains-mono-nerd",
 ]
 dev = [
-  "go", "rustup", "nodejs", "npm", "uv",
+  "go", "rustup", "nodejs", "npm", "uv", "deno", "cargo-update",
 ]
 desktop = []
 server = [
@@ -259,11 +259,21 @@ check = "rustup --version"
 run = "rustup update"
 hint = "install rustup: https://rustup.rs"
 
-# Uncomment after installing the helper tools.
-# [updaters.cargo]
-# check = "command -v cargo-install-update"
-# run = "cargo install-update -a"
-# hint = "install cargo-update: cargo install cargo-update"
+[updaters.cargo]
+check = "command -v cargo-install-update"
+run = "cargo install-update -a"
+hint = "install cargo-update: dot install --only dev"
+
+# Enable when you install global tools.
+# [updaters.npm]
+# check = "command -v npm"
+# run = "npm update -g"
+# hint = "install nodejs/npm"
+#
+# [updaters.uv-tools]
+# check = "command -v uv"
+# run = "uv tool upgrade --all"
+# hint = "install uv"
 #
 # [updaters.go]
 # check = "command -v gup"
