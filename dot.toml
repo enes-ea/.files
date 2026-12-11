@@ -61,3 +61,195 @@ branch = "main"
 system = true
 aur = true
 bootstrap = true
+
+# Link configs (migrated from links.json)
+
+[[links]]
+type = "dir"
+src = "bat"
+dst = "bat"
+
+[[links]]
+type = "dir"
+src = "btop"
+dst = "btop"
+
+[[links]]
+type = "dir"
+src = "kitty"
+dst = "kitty"
+
+[[links]]
+type = "dir"
+src = "mako"
+dst = "mako"
+
+[[links]]
+type = "dir"
+src = "mango"
+dst = "mango"
+
+[[links]]
+type = "dir"
+src = "nvim"
+dst = "nvim"
+
+[[links]]
+type = "dir"
+src = "fuzzel"
+dst = "fuzzel"
+
+[[links]]
+type = "dir"
+src = "mangobar"
+dst = "mangobar"
+
+[[links]]
+type = "dir"
+src = "yazi"
+dst = "yazi"
+
+[[links]]
+type = "dir"
+src = "qmk"
+dst = "qmk"
+
+[[links]]
+type = "dir"
+src = "eza"
+dst = "eza"
+
+[[links]]
+type = "dir"
+src = "vivid"
+dst = "vivid"
+
+[[links]]
+type = "dir"
+src = "fish"
+dst = "fish"
+
+[[links]]
+type = "dir"
+src = "zathura"
+dst = "zathura"
+
+[[links]]
+type = "dir"
+src = "bin"
+dst = ".local/bin"
+root = "home"
+
+[[links]]
+type = "file"
+src = "opencode/opencode.jsonc"
+dst = "opencode/opencode.jsonc"
+
+[[links]]
+type = "file"
+src = "keybinds/fish-keybinds.fish"
+dst = "fish/keybinds.fish"
+
+[[links]]
+type = "file"
+src = "keybinds/kitty-keybinds.conf"
+dst = "kitty/keybinds.conf"
+
+[[links]]
+type = "file"
+src = "keybinds/mango-keybinds.conf"
+dst = "mango/keybinds.conf"
+
+[[links]]
+type = "file"
+src = "keybinds/neovim-keybinds.lua"
+dst = "nvim/lua/keybinds.lua"
+
+[[links]]
+type = "file"
+src = "gtk-4.0/settings.ini"
+dst = "gtk-4.0/settings.ini"
+
+[[links]]
+type = "file"
+src = "gtk-4.0/gtk.css"
+dst = "gtk-4.0/gtk.css"
+
+[[links]]
+type = "file"
+src = "gtk-3.0/settings.ini"
+dst = "gtk-3.0/settings.ini"
+
+[[links]]
+type = "file"
+src = "gtk-3.0/gtk.css"
+dst = "gtk-3.0/gtk.css"
+
+[[links]]
+type = "dir"
+src = "fontconfig"
+dst = "fontconfig"
+
+[[links]]
+type = "dir"
+src = "qt6ct"
+dst = "qt6ct"
+
+[[links]]
+type = "file"
+src = "bashrc"
+dst = ".bashrc"
+root = "home"
+
+[[links]]
+type = "file"
+src = "bash_profile"
+dst = ".bash_profile"
+root = "home"
+
+[[links]]
+type = "file"
+src = "gitconfig"
+dst = ".gitconfig"
+root = "home"
+
+[[links]]
+type = "dir"
+src = "delta"
+dst = "delta"
+
+[[links]]
+type = "dir"
+src = "mpv"
+dst = "mpv"
+
+[[links]]
+type = "file"
+src = "npmrc"
+dst = ".npmrc"
+root = "home"
+
+[[links]]
+type = "dir"
+src = "surge"
+dst = "surge"
+
+[[links]]
+type = "dir"
+src = "yt-dlp"
+dst = "yt-dlp"
+
+[[links]]
+type = "file"
+src = "obsidian/user-flags.conf"
+dst = "obsidian/user-flags.conf"
+
+[[links]]
+type = "file"
+src = "spotify/spotify-launcher.conf"
+dst = "spotify-launcher.conf"
+
+[[links]]
+type = "file"
+src = "spotifast/settings.json"
+dst = "spotifast/settings.json"
