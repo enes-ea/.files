@@ -253,3 +253,19 @@ dst = "spotify-launcher.conf"
 type = "file"
 src = "spotifast/settings.json"
 dst = "spotifast/settings.json"
+
+[updaters.rustup]
+check = "rustup --version"
+run = "rustup update"
+hint = "install rustup: https://rustup.rs"
+
+# Uncomment after installing the helper tools.
+# [updaters.cargo]
+# check = "command -v cargo-install-update"
+# run = "cargo install-update -a"
+# hint = "install cargo-update: cargo install cargo-update"
+#
+# [updaters.go]
+# check = "command -v gup"
+# run = "gup update"
+# hint = "install gup: go install github.com/nao1215/gup@latest"
