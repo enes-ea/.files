@@ -3,8 +3,24 @@
     "lsp": true,
     "compaction": {
         "auto": true,
-        "keep": { "tokens": 25000 },
     },
-    "plugin": [
-    ]
+    "plugin": [],
+    "provider": {
+        "llama-qwen3": {
+            "npm": "@ai-sdk/openai-compatible",
+            "name": "llama.cpp Qwen3 8B",
+            "options": { "baseURL": "http://127.0.0.1:8080/v1" },
+            "models": {
+                "Qwen/Qwen3-8B-GGUF:Q4_K_M": { "name": "Qwen3 8B Q4_K_M" }
+            }
+        },
+        "llama-qwen35": {
+            "npm": "@ai-sdk/openai-compatible",
+            "name": "llama.cpp Qwen3.5 9B",
+            "options": { "baseURL": "http://127.0.0.1:8081/v1" },
+            "models": {
+                "unsloth/Qwen3.5-9B-GGUF:Q4_K_M": { "name": "Qwen3.5 9B Q4_K_M" }
+            }
+        }
+    }
 }

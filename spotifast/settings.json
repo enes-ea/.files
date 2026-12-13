@@ -132,7 +132,7 @@
     }
   },
   "accent_from_art": true,
-  "player_bar_vis": "spectrum",
+  "player_bar_vis": "waveform",
   "player_bar_vis_click": true,
   "visualizer_fps": 60,
   "volume": 45874,
