@@ -1,59 +1,86 @@
 # Troubleshooting
 
-## Deployer
+## Links
 
-### `dot` must run from `~/.files`
+### `dot` cannot find the dotfiles root
 
-`bin/dot` hard-codes the repository root to `$HOME/.files`. If the repo lives
-elsewhere, move or clone it there:
+The default root is `~/.files`. Set a different checkout explicitly:
 
 ```bash
-git clone git@github.com:enes-ea/.files.git ~/.files
-cd ~/.files && ./bin/dot
+dot link --root /path/to/.files
+DOTFILES_DIR=/path/to/.files dot link
 ```
 
-### `dot` overwrote an existing config
+### `dot link` refuses to replace a target
 
-The deployer deletes each target before creating the symlink. There is no
-automatic backup. Restore the file from your own backup, then decide whether to
-keep it tracked in this repo or store it as a profile override.
+This is intentional. Inspect the plan, then choose one:
+
+```bash
+dot link --dry-run
+dot link --backup   # move the old target into .backups/
+dot link --force    # overwrite the old target
+```
 
 ### “would create a recursive symlink”
 
 The target's parent directory resolves back into the repository, usually
 because `~/.config` itself is a symlink to `~/.files`. Make `~/.config` a real
-directory, then re-run `./bin/dot`.
+directory, then re-run `dot link`.
 
 ### A config is not linked
 
-Check that the entry exists in `links.json`, then inspect the target:
+Check that the entry exists in `dot.toml` and matches the active profile and
+platform:
 
 ```bash
+dot config show
+dot link --check
 ls -l ~/.config/<dst>
 ```
 
-`dot` only creates links for entries in the manifest. Removing an entry does not
-remove its old symlink; delete that manually.
+`dot` only creates links for matching manifest entries. Removing an entry does
+not remove its old link until `dot prune` runs:
+
+```bash
+dot prune --dry-run
+dot prune
+```
 
 ## Profiles
 
-### `machine.local.conf` is missing or stale
+### The wrong profile is active
 
-Re-run `dot` for the intended host:
+Check the resolved profile and override it explicitly:
 
 ```bash
-DOT_PROFILE=beta ./bin/dot
+dot config show
+dot link --profile beta
+DOT_PROFILE=beta dot link
 ```
 
+Precedence is `--profile`, `DOT_PROFILE`, `profile` in `dot.local.toml`, the
+hostname, then `default`. Profile-filtered links only deploy when their
+`profiles` list matches the active profile.
+
+### `machine.local.conf` is missing or stale
+
 Mango sources `~/.config/mango/machine.local.conf`; Kitty uses
-`globinclude *.local.conf`. If the hostname does not match a profile, `dot`
-falls back to `profiles/default.conf`.
+`globinclude *.local.conf`. Those files are managed by explicit
+profile-filtered links in `dot.toml`. Re-run:
+
+```bash
+dot link --profile alpha
+dot link --check
+```
+
+If the hostname does not match a declared `[profiles.<name>]`, `dot` falls back
+to the `default` profile.
 
 ## Commands and PATH
 
 ### A `bin/` script is not found
 
-`links.json` links `bin/` to `~/.local/bin`. Confirm the link and that the
+`dot.toml` links `bin/` to `~/.local/bin`. Confirm the link and that the
 directory is on `PATH`:
 
 ```bash
@@ -68,19 +95,19 @@ Log out and back in after changing shell or PATH settings.
 Vendor files are not tracked in git. Restore them:
 
 ```bash
-./bin/dot-bootstrap
+dot bootstrap
 ```
 
-If Fisher itself is missing, the bootstrap script installs it first. Check the
+If Fisher itself is missing, the fish vendor task installs it first. Check the
 installed set with `fisher list`.
 
 ### mpv or Yazi features are missing
 
-The `uosc`/`thumbfast` scripts and Yazi plugins are restored by the bootstrap
-script. Force a reinstall of the mpv scripts:
+The `uosc`/`thumbfast` scripts and Yazi plugins are restored by
+`dot bootstrap`. Force a reinstall of the mpv scripts:
 
 ```bash
-./bin/dot-bootstrap --force
+dot bootstrap --force
 ```
 
 ### `fuzzel-keybinds` cannot find the atlas

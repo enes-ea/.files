@@ -47,48 +47,77 @@ git clone git@github.com:enes-ea/.files.git ~/.files
 cd ~/.files
 ```
 
-If you already have configs in `~/.config` or your home directory, back them up
-first. `dot` replaces the targets listed in `links.json` with symlinks.
+Install the Go `dot` binary before deploying:
+
+```bash
+paru -S dot-bin
+# or download a release binary from https://github.com/enes-ea/dot/releases
+# or run `make install` from a local dot checkout
+```
+
+If you already have configs in `~/.config` or your home directory, do not let
+`dot` overwrite them silently. Run `dot link --dry-run` first, then use
+`dot link --backup` to move existing targets into `.backups/`.
+
+You can also install the declared packages from the manifest:
+
+```bash
+dot install
+```
 
 ## Deploy the configs
 
 ```bash
-./bin/dot
+dot link
 ```
 
-This reads `links.json` and links every entry into `~/.config` or `$HOME`,
-then links the per-host profile overrides. See
-[dotfiles-manager.md](dotfiles-manager.md) for how the link model works.
+This reads `dot.toml` and links every matching `[[links]]` entry into
+`~/.config` or `$HOME`, including the profile-filtered `machine.local.conf`
+links. See [dotfiles-manager.md](dotfiles-manager.md) for the link model.
+
+Verify the result and inspect the active profile:
+
+```bash
+dot link --check
+dot config show
+```
 
 ## Restore vendor files
 
 Fish plugins, the mpv `uosc`/`thumbfast` scripts, and Yazi plugins are not
-tracked in git. Restore them with:
+tracked in git. They are declared under `[vendor.*]` and restored with:
 
 ```bash
-./bin/dot-bootstrap
+dot bootstrap
 ```
 
-The script installs Fisher if needed, restores pinned mpv scripts, and runs
-`ya pkg install`. Use `./bin/dot-bootstrap --force` to reinstall the mpv scripts
-even when they already exist. `fish` and `ya` are optional; the script skips
-those sections when they are missing.
+The task installs Fisher if needed, restores pinned mpv scripts, and runs
+`ya pkg install`. Use `dot bootstrap --force` to reinstall the mpv scripts even
+when they already exist. `fish` and `ya` are optional; each task is skipped when
+its executable is missing. The same stage runs at the end of `dot update`.
 
 ## Host profiles
 
 `dot` selects a profile for the current machine:
 
-1. `DOT_PROFILE` if set.
-2. The machine hostname (`uname -n`).
-3. `default.conf` as a fallback.
+1. `--profile <name>`
+2. `DOT_PROFILE`
+3. `profile = "..."` in `dot.local.toml`
+4. the hostname, when `[profiles.<hostname>]` exists
+5. `default`
 
-Each app with a `profiles/` directory gets a `machine.local.conf` symlink in the
-repo pointing at the selected profile. Today this is used for Mango monitor and
+Profile-filtered link entries expose the selected file as `machine.local.conf`.
+This repository has `alpha`, `beta`, and `default` entries for Mango monitor and
 trackpad settings and for Kitty font sizing:
 
 ```bash
-DOT_PROFILE=beta ./bin/dot
+dot link --profile beta
+dot config show
 ```
+
+Machine-only overrides belong in gitignored `dot.local.toml`, not in committed
+profile files. See [dotfiles-manager.md](dotfiles-manager.md) for the
+precedence and link-filter rules.
 
 ## Shell
 
@@ -119,7 +148,9 @@ optional; start Mango from your display manager or TTY if you prefer.
 After deploying and bootstrapping, log out and back in, then check:
 
 ```bash
-dot-bootstrap          # run again; should report files already installed
+dot link --check       # all links verified
+dot doctor --exit-code # environment, config, and link checks
+dot bootstrap          # run again; should report files already installed
 rp                     # git repository dashboard
 fuzzel-keybinds        # keybind search; confirms Keybinds doc is found
 ```

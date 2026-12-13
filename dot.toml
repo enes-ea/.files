@@ -41,7 +41,7 @@ desktop = [
   "spotify-launcher", "surge", "vpn-slice",
 ]
 
-[host.alpha]
+[profiles.alpha]
 groups = ["deps", "tools", "dev"]
 
 [repos.mango]
@@ -80,6 +80,24 @@ src = "kitty"
 dst = "kitty"
 
 [[links]]
+type = "file"
+src = "kitty/profiles/alpha.conf"
+dst = "kitty/machine.local.conf"
+profiles = ["alpha"]
+
+[[links]]
+type = "file"
+src = "kitty/profiles/beta.conf"
+dst = "kitty/machine.local.conf"
+profiles = ["beta"]
+
+[[links]]
+type = "file"
+src = "kitty/profiles/default.conf"
+dst = "kitty/machine.local.conf"
+profiles = ["default"]
+
+[[links]]
 type = "dir"
 src = "mako"
 dst = "mako"
@@ -88,6 +106,24 @@ dst = "mako"
 type = "dir"
 src = "mango"
 dst = "mango"
+
+[[links]]
+type = "file"
+src = "mango/profiles/alpha.conf"
+dst = "mango/machine.local.conf"
+profiles = ["alpha"]
+
+[[links]]
+type = "file"
+src = "mango/profiles/beta.conf"
+dst = "mango/machine.local.conf"
+profiles = ["beta"]
+
+[[links]]
+type = "file"
+src = "mango/profiles/default.conf"
+dst = "mango/machine.local.conf"
+profiles = ["default"]
 
 [[links]]
 type = "dir"
@@ -253,6 +289,16 @@ dst = "spotify-launcher.conf"
 type = "file"
 src = "spotifast/settings.json"
 dst = "spotifast/settings.json"
+
+[vendor.fish]
+enabled = true
+
+[vendor.mpv]
+uosc_version = "5.12.0"
+thumbfast_rev = "0f711de3138c9bd6718209d819ac54022c23ded2"
+
+[vendor.yazi]
+enabled = true
 
 [updaters.rustup]
 check = "rustup --version"

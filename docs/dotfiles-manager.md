@@ -1,127 +1,196 @@
 # Dotfiles Manager
 
-The repository is deployed with a small Bash script, `bin/dot`. It reads
-`links.json` and replaces each target with a symlink back into `~/.files`. There
-is no subcommand interface: running `dot` deploys everything.
+`~/.files` is deployed by the Go [`dot`](https://github.com/enes-ea/dot) tool.
+The manifest is [`dot.toml`](../dot.toml); there is no `links.json`.
+
+The default root is `~/.files`. Override it with `--root` or `DOTFILES_DIR`.
 
 ## Requirements
 
-- Bash
-- `jq`
-- `realpath` (coreutils)
+- The `dot` binary:
+  - `paru -S dot-bin` on Arch, or
+  - a release binary from <https://github.com/enes-ea/dot/releases>, or
+  - `make install` from a local `dot` checkout.
+- `git` and the normal tools listed in
+  [getting-started.md](getting-started.md).
+
+The tracked `bin/dot` shim is linked to `~/.local/bin/dot` and executes the
+installed binary at `~/.local/share/dot/dot`. Set `DOT_BIN` to override that
+path.
 
 ## Usage
 
 ```bash
-./bin/dot
+dot link             # deploy every matching [[links]] entry
+dot link --check     # report drift without changing anything (exit 1 on drift)
+dot link --dry-run   # show the plan without writing
+dot prune            # remove managed links no longer in dot.toml
 ```
 
-The repository root is hard-coded to `$HOME/.files`, so clone the repo there.
-Existing files at each target are deleted before the symlink is created:
+Run `dot config check` after editing the manifest. `dot config show` prints the
+active profile, platform, and effective paths.
+
+### Replacing existing files
+
+`dot link` refuses to replace a real file, directory, or wrong symlink.
 
 ```bash
-rm -rf "$link"
-ln -s "$target" "$link"
+dot link --backup    # move the old target into .backups/ first
+dot link --force     # overwrite the old target
 ```
 
-Back up anything you care about before the first run.
+Use `--backup` for the first deploy on a machine that already has configs.
 
-## links.json
+## Links
 
-`links.json` is a JSON array. Each entry describes one managed path:
+Each `[[links]]` entry describes one managed path:
 
-```json
-{
-  "type": "dir",
-  "src": "kitty",
-  "dst": "kitty"
-}
+```toml
+[[links]]
+type = "dir"
+src = "kitty"
+dst = "kitty"
+
+[[links]]
+type = "file"
+src = "bashrc"
+dst = ".bashrc"
+root = "home"
 ```
 
-| Field  | Required | Description |
-|--------|----------|-------------|
-| `src`  | yes | Path inside `~/.files`. |
-| `dst`  | yes | Path below the target root. |
-| `root` | no | `config` (default) links into `~/.config`; `home` links into `$HOME`. |
-| `type` | no | Documents whether `src` is a file or directory. `dot` does not branch on it. |
-| `glob` | no | Shell glob expanded under `$HOME`; `dot` links `src` into `<match>/<dst>` for every matching directory. |
+| Field | Description |
+|-------|-------------|
+| `src` | Path inside `~/.files`. |
+| `dst` | Path below the target root. |
+| `root` | `config` (default) links into `~/.config`; `home` links into `$HOME`. |
+| `type` | `file`, `dir`, or `auto`. Checked after wildcard expansion. |
+| `glob` | Expands under `$HOME`; links `src` into `<match>/<dst>` for each match. |
+| `profiles` | Optional profile allowlist. Omitted matches every profile. |
+| `platforms` | Optional OS allowlist (`linux`, `darwin`, `windows`). |
 
-Examples from the current file:
+`src` and `dst` support `*`. A `*` in `dst` is replaced by the matching
+segment from `src`, so `themes/*` → `themes/*` preserves filenames. If `dst`
+has no wildcard and several files match, `dst` is treated as a directory.
 
-```json
-{ "type": "dir",  "src": "kitty",  "dst": "kitty" }
-{ "type": "file", "src": "bashrc", "dst": ".bashrc", "root": "home" }
-```
-
-The first links `~/.files/kitty` to `~/.config/kitty`. The second links
-`~/.files/bashrc` to `~/.bashrc`.
-
-### Glob entries
-
-A glob entry is useful when an application creates per-profile directories
-under `$HOME`. For each directory matching the glob, `dot` links
-`<src>` to `<profile>/<dst>`. No glob entries are currently configured.
-
-## Safety check
-
-Before creating a link, `dot` resolves the target's parent directory. If the
-link would resolve back into the source (`~/.config` itself pointing at
-`~/.files`, for example), it prints an error and skips that entry instead of
-creating a recursive symlink.
+The same `dst` may appear more than once only when the profile/platform filters
+cannot overlap. `dot config check` rejects ambiguous duplicates.
 
 ## Profiles
 
-After processing `links.json`, `dot` looks for every `*/profiles` directory.
-For each app it selects:
+Profile selection order:
 
-1. `profiles/$DOT_PROFILE.conf` when `DOT_PROFILE` is set.
-2. `profiles/$(uname -n).conf` otherwise.
-3. `profiles/default.conf` as the fallback.
+1. `--profile <name>`
+2. `DOT_PROFILE`
+3. `profile = "..."` in `dot.local.toml`
+4. hostname, when `[profiles.<hostname>]` exists
+5. `default`
 
-The selected file is symlinked to `<app>/machine.local.conf` inside the repo,
-which applications source or include. For example, Mango loads
-`~/.config/mango/machine.local.conf`, and Kitty uses `globinclude
-*.local.conf`.
+`[profiles.<name>]` carries package groups and package lists:
 
-`machine.local.conf` is generated and gitignored, so it is never committed.
+```toml
+[profiles.alpha]
+groups = ["deps", "tools", "dev"]
+```
+
+Links are filtered separately with `profiles = [...]`. This repository exposes
+the selected Kitty and Mango profile as `machine.local.conf`:
+
+```toml
+[[links]]
+type = "file"
+src = "kitty/profiles/alpha.conf"
+dst = "kitty/machine.local.conf"
+profiles = ["alpha"]
+```
+
+There are matching entries for `beta` and `default`, and the same three for
+Mango. Because the profile sets are disjoint, they can share the
+`machine.local.conf` destination.
+
+Mango sources `~/.config/mango/machine.local.conf`. Kitty uses
+`globinclude *.local.conf`. The generated `machine.local.conf` symlinks are
+gitignored.
+
+## Local overrides
+
+Create `dot.local.toml` next to `dot.toml` for machine-only values. It is
+gitignored and loaded last:
+
+```toml
+profile = "beta"
+
+[[links]]
+type = "file"
+src = "local/kitty.conf"
+dst = "kitty/extra.conf"
+```
+
+Package lists and groups are appended, maps are overridden per key, profiles
+are merged, and links are appended. `[host.*]` sections are rejected; use
+`[profiles.*]`.
 
 ## Adding a managed config
 
+The easiest path is `dot adopt`:
+
+```bash
+dot adopt ~/.config/app          # move it into ~/.files and link it
+dot adopt ~/.config/foo/bar.conf
+dot adopt ~/.bashrc
+dot adopt ./tool --as scripts/tool
+dot adopt ~/.config/app --dry-run
+```
+
+Defaults:
+
+- Paths under `~/.config` keep their relative path.
+- Home dotfiles use the basename without the leading dot.
+- Paths outside both use `adopt/<basename>`.
+- `--as` sets the stored path; `--flat` keeps only the basename.
+- `--link-root config|home` selects the link destination.
+- `--print` prints the `[[links]]` block without changing anything.
+
+To do it manually:
+
 1. Put the file or directory under `~/.files`.
-2. Add an entry to `links.json` with the correct `src`, `dst`, and `root`.
-3. Run `./bin/dot`.
-4. Confirm the symlink:
-
-   ```bash
-   ls -l ~/.config/<dst>
-   ```
-
-If the application supports per-host overrides, add `profiles/default.conf`
-instead of hard-coding machine-specific values.
+2. Add a matching `[[links]]` entry to `dot.toml`.
+3. Run `dot config check` and `dot link`.
+4. Confirm the link with `ls -l ~/.config/<dst>`.
 
 ## Removing a managed config
 
-1. Delete the entry from `links.json`.
-2. Remove the stale symlink manually, for example:
+1. Delete the `[[links]]` entry from `dot.toml` (and any `dot.local.toml`
+   override).
+2. Run `dot prune` to remove stale managed links and copies.
+3. `dot prune --dry-run` first if you want to review the removal plan.
 
-   ```bash
-   rm ~/.config/<dst>
-   ```
+`dot prune` only removes paths recorded in `.dot/links.json`. Symlinks must
+point back inside the dotfiles root; copy-mode files are removed only when they
+were recorded as managed copies.
 
-`dot` only creates links; it does not know which targets were removed from the
-manifest.
+## Vendor files
+
+Fish plugins, mpv `uosc`/`thumbfast`, and Yazi plugins are not tracked in git.
+They are declared under `[vendor.*]` and restored with:
+
+```bash
+dot bootstrap
+dot bootstrap --force    # reinstall even when present
+```
+
+The same stage runs at the end of `dot update`. `fish` and `ya` are optional;
+the task skips each one when the executable is missing.
 
 ## Gitignored pieces
-
-Some paths are deliberately kept out of git:
 
 - `gitconfig-local` — private Git identity/signing overrides, included by
   `gitconfig`.
 - `*/machine.local.conf` — generated profile links.
-- `.backups/` — local backups.
-- Vendor files restored by `bin/dot-bootstrap`: Fish plugins/functions, mpv
+- `dot.local.toml` — machine-only overrides.
+- `.dot/` — tool state, link inventory, lock, and logs.
+- `.backups/` — local backups created by `dot link --backup`.
+- Vendor files restored by `dot bootstrap`: Fish plugins/functions, mpv
   scripts, and Yazi plugins/flavors.
 - `fish/fish_variables` — per-machine Fish state.
 
-Do not add these to `links.json`; they are either generated or managed by the
-bootstrap script.
+Do not add these to `dot.toml`; they are generated or managed separately.
