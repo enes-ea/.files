@@ -51,9 +51,11 @@ PS1='[\u@\h \W]\$ '
 
 
 export PATH="$HOME/.local/bin:$PATH"
-export JAVA_HOME=/usr/lib/jvm/java-21-openjdk
-export ANDROID_HOME="$HOME/Android/Sdk"
+export JAVA_HOME=/usr/lib/jvm/java-17-openjdk
+export ANDROID_HOME="$HOME/.local/share/android-sdk"
 export ANDROID_SDK_ROOT="$ANDROID_HOME"
+export ANDROID_USER_HOME="$HOME/.local/state/android"
+export GRADLE_USER_HOME="$HOME/.cache/gradle"
 export PATH="$HOME/Projects/.development/flutter/bin:$ANDROID_HOME/platform-tools:$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/emulator:$PATH"
 
 # Mason tools last: system binaries win
