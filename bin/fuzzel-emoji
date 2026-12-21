@@ -158,7 +158,7 @@ emojis=(
     "🧶 yarn"
 )
 
-selected=$(printf '%s\n' "${emojis[@]}" | fuzzel --dmenu --prompt='emoji ' --prompt-color=ff7eb6ff --lines=15)
+selected=$(printf '%s\n' "${emojis[@]}" | fuzzel --dmenu --prompt='emoji ' --lines=15)
 [[ -z "$selected" ]] && exit 0
 emoji=$(echo "$selected" | awk '{print $1}')
 echo -n "$emoji" | wl-copy

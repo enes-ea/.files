@@ -54,7 +54,7 @@ fi
 }
 
 selected=$(printf '%s\n' "${lines[@]}" |
-    fuzzel --dmenu --index --only-match --prompt='bookmarks ' --prompt-color=08bdbaff --lines=15)
+    fuzzel --dmenu --index --only-match --prompt='bookmarks ' --lines=15)
 [[ "$selected" =~ ^[0-9]+$ ]] || exit 0
 
 xdg-open "${urls[$selected]}"

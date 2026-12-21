@@ -1,15 +1,9 @@
 #!/bin/bash
 labels=(Sleep Reboot Shutdown Logout)
-descs=(suspend restart "power off" "quit session")
 actions=(suspend reboot poweroff quit)
 
-lines=()
-for i in "${!labels[@]}"; do
-    lines+=("${labels[i]}  —  ${descs[i]}")
-done
-
-selected=$(printf '%s\n' "${lines[@]}" |
-    fuzzel --dmenu --index --only-match --prompt='power ' --prompt-color=ee5396ff)
+selected=$(printf '%s\n' "${labels[@]}" |
+    fuzzel --dmenu --index --only-match --minimal-lines --lines=4 --prompt='power ')
 [[ "$selected" =~ ^[0-9]+$ ]] || exit 0
 
 case "${actions[$selected]}" in

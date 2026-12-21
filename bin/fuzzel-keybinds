@@ -49,7 +49,7 @@ selected=$(
       if (notes) desc = desc "  (" notes ")"
       print "Fish: " cmd "  \u2192  " desc
     }
-  ' "$MD" | sort -k1,1 -s | fuzzel --dmenu --only-match --prompt='keybinds ' --prompt-color=be95ffff --width=100 --lines=15
+  ' "$MD" | sort -k1,1 -s | fuzzel --dmenu --only-match --prompt='keybinds ' --width=100 --lines=15
 )
 
 if [ -n "$selected" ]; then

@@ -42,7 +42,7 @@ done
 
 # --index returns the row index, which keeps the dir mapping stable.
 selected=$(printf '%s\n' "${lines[@]}" |
-    fuzzel --dmenu --index --only-match --prompt='projects ' --prompt-color=78a9ffff)
+    fuzzel --dmenu --index --only-match --prompt='projects ')
 [[ "$selected" =~ ^[0-9]+$ ]] || exit 0
 
 dir="${PROJECT_DIRS[$selected]:-}"
