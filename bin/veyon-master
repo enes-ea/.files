@@ -1,0 +1,3 @@
+#!/bin/sh
+export VEYON_AUTH_KEY_NAME=MGMT
+exec /usr/bin/veyon-master "$@"
