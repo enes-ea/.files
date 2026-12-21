@@ -24,7 +24,7 @@
 
     "workspaces": {
         "hide-empty": false,
-        "tag-names": ["1 code", "2 web", "3 docs", "4 media", "5 vms", "6 remote", "7 misc"],
+        "tag-names": ["1 code", "2 web", "3 docs", "4 media", "5 vms", "6 remote", "7 gaming", "8 misc"],
         "overview-label": "OVERVIEW",
         "on-click": "activate",
         "on-click-right": "toggle",

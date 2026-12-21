@@ -112,7 +112,7 @@
 | `Super+E` | — | — | fuzzel-project (git repo picker, opens 5-tab kitty session) | — | — | Mango-only |
 | `Super+V` | — | — | mpv-picker | — | — | Mango-only |
 | `Super+D` | — | — | zathura | — | — | Mango-only |
-| `Super+U` | — | — | kitty + univpn (tag 7, `--app-id kitty-univpn`) | — | — | Mango-only |
+| `Super+U` | — | — | kitty + univpn (tag 8, `--app-id kitty-univpn`) | — | — | Mango-only |
 | `Super+Shift+V` | — | — | vdisplay toggle (virtual output) | — | — | Mango-only |
 | `Super+R` | — | — | toggle_named_scratchpad: kitty-runner | — | — | Mango-only |
 | `Super+N` | — | — | toggle_named_scratchpad: kitty-yazi | — | — | Mango-only |
